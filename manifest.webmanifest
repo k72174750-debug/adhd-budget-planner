@@ -1,0 +1,32 @@
+{
+  "background_color": "#F3F1F9",
+  "description": "Safe-to-spend budgeting with bills, paydays, goals and gentle structure \u2014 saved on your device.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./index.html",
+  "name": "ADHD Budget Planner",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "ADHD Budget Planner",
+  "start_url": "./index.html",
+  "theme_color": "#6C4BD8"
+}
