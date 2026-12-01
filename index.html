@@ -164,6 +164,13 @@
       .list-row:last-child{border-bottom:0}
       .list-row .grow{flex:1;min-width:0}
       .list-row .amt{font-family:"Playfair Display",serif;font-size:19px;white-space:nowrap}
+      /* bill rows: on narrow screens the name + details get a full-width first
+         line so a long bill name is never squeezed beside the buttons */
+      @media (max-width:600px){
+        .bill-row{flex-wrap:wrap}
+        .bill-row .grow{flex:1 1 100%}
+        .bill-row .amt{margin-right:auto}
+      }
       .empty-box{border:1.5px dashed var(--line-2);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
       .stat-box{border-radius:16px;padding:16px 18px}
       .stat-box .s-label{font-size:12.5px;font-weight:600;opacity:.75}
@@ -1470,14 +1477,14 @@
           b.addEventListener("click", function () { showView(b.getAttribute("data-nav")); });
         });
         var mb = $("moreBtn");
-        if (mb) mb.addEventListener("click", function () { $("moreOverlay").classList.add("open"); });
+        if (mb) mb.addEventListener("click", function () { $("moreOverlay").classList.add("open"); lockScroll(); });
         document.querySelectorAll("[data-more]").forEach(function (b) {
           b.addEventListener("click", function () { closeOverlays(); showView(b.getAttribute("data-more")); });
         });
         var mlb = $("moreLogBtn");
         if (mlb) mlb.addEventListener("click", function () { closeOverlays(); openLog(); });
         var mhb = $("moreHowBtn");
-        if (mhb) mhb.addEventListener("click", function () { closeOverlays(); $("helpOverlay").classList.add("open"); });
+        if (mhb) mhb.addEventListener("click", function () { closeOverlays(); $("helpOverlay").classList.add("open"); lockScroll(); });
       }
       function showView(id) {
         var full = state.settings.mode === "full";
@@ -1928,7 +1935,7 @@
         function rowHtml(r) {
           var when = r.paid ? "paid for " + MONTHS[t.getMonth()] : r.overdue ? "was due " + fmtDate(r.d) : "due " + fmtDate(r.next);
           var tag = r.paid ? '<span class="tag good">paid</span>' : r.overdue ? '<span class="tag bad">overdue</span>' : daysBetween(t, r.next) === 0 ? '<span class="tag warn">due today</span>' : daysBetween(t, r.next) <= 3 ? '<span class="tag warn">soon</span>' : "";
-          return '<div class="list-row"><span class="grow"><strong>' + esc(r.b.name) + "</strong> " + tag + '<div class="small muted">' + when + " · " + esc(r.b.freq || "monthly") + " · day " + r.b.dueDay + (r.b.category && r.b.category !== "Bills & rent" ? " · " + esc(r.b.category) : "") + "</div>" + (r.b.note ? '<div class="small muted">' + esc(r.b.note) + "</div>" : "") + '</span><span class="amt">' + fmt(r.b.amount) + "</span>"
+          return '<div class="list-row bill-row"><span class="grow"><strong>' + esc(r.b.name) + "</strong> " + tag + '<div class="small muted">' + when + " · " + esc(r.b.freq || "monthly") + " · day " + r.b.dueDay + (r.b.category && r.b.category !== "Bills & rent" ? " · " + esc(r.b.category) : "") + "</div>" + (r.b.note ? '<div class="small muted">' + esc(r.b.note) + "</div>" : "") + '</span><span class="amt">' + fmt(r.b.amount) + "</span>"
             + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + r.b.id + '" aria-label="Edit bill">' + EDIT_ICON + '</button>'
             + '<button type="button" class="btn ' + (r.paid ? "btn-ghost" : "btn-primary") + ' btn-sm" data-bill-toggle="' + r.b.id + '">' + (r.paid ? "Undo" : "Mark paid") + "</button>"
             + '<button type="button" class="icon-btn" data-bill-del="' + r.b.id + '" aria-label="Delete bill">' + TRASH_ICON + '</button></div>';
@@ -2160,7 +2167,7 @@
         $("mOwed").setAttribute("aria-checked", "false");
         $("mSplit").setAttribute("aria-checked", "false"); $("splitBox").style.display = "none"; $("mSplitAmt").value = "";
         buildLogCats();
-        $("logOverlay").classList.add("open");
+        $("logOverlay").classList.add("open"); lockScroll();
       }
       /* Edit a logged spend in the same sheet, pre-filled; saving updates
          that one entry (splitting is an add-time choice, so it's hidden). */
@@ -2181,9 +2188,13 @@
         $("mSplit").setAttribute("aria-checked", "false"); $("splitBox").style.display = "none"; $("mSplitAmt").value = "";
         $("mSplit").style.display = "none";
         buildLogCats();
-        $("logOverlay").classList.add("open");
+        $("logOverlay").classList.add("open"); lockScroll();
       }
-      function closeOverlays() { document.querySelectorAll(".overlay").forEach(function (o) { o.classList.remove("open"); }); }
+      /* While any popup sheet is open the page behind stays put: lock body
+         scroll on open, release it when the last sheet closes. */
+      function lockScroll() { document.body.style.overflow = "hidden"; }
+      function unlockScroll() { document.body.style.overflow = ""; }
+      function closeOverlays() { document.querySelectorAll(".overlay").forEach(function (o) { o.classList.remove("open"); }); unlockScroll(); }
 
       /* ================= generic form sheet ================= */
       var formKind = null;
@@ -2294,7 +2305,7 @@
         $("formTitle").textContent = title;
         $("formSave").textContent = editing ? "Save changes" : "Save";
         $("formBody").innerHTML = fields.map(fieldHtml).join("");
-        $("formOverlay").classList.add("open");
+        $("formOverlay").classList.add("open"); lockScroll();
         var first = $("formBody").querySelector("input,select,textarea"); if (first) first.focus();
       }
       function saveForm() {
@@ -2406,7 +2417,7 @@
         toast("Backup downloaded — keep it somewhere safe");
       }
       var confirmAction = null;
-      function askConfirm(text, action) { $("confirmText").textContent = text; confirmAction = action; $("confirmOverlay").classList.add("open"); }
+      function askConfirm(text, action) { $("confirmText").textContent = text; confirmAction = action; $("confirmOverlay").classList.add("open"); lockScroll(); }
 
       /* ================= quick actions: searchable screens ================= */
       var qaSel = 0, qaItems = [];
@@ -2426,7 +2437,7 @@
         });
       }
       function openQuick() {
-        $("quickOverlay").classList.add("open");
+        $("quickOverlay").classList.add("open"); lockScroll();
         $("quickSearch").value = ""; qaSel = 0; renderQuickScreens();
         setTimeout(function () { $("quickSearch").focus(); }, 60);
       }
