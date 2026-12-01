@@ -133,6 +133,11 @@
       .icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2)}
       .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
       .icon-btn svg{width:18px;height:18px}
+      /* icon-only row actions: pencil for Edit, trash for delete/remove */
+      .row-edit svg{width:17px;height:17px;display:block}
+      #nowEditBtn svg{width:17px;height:17px;display:block}
+      .chip [data-cat-del]{display:inline-grid;place-items:center}
+      .chip [data-cat-del] svg{width:13px;height:13px;display:block}
       .field{margin-bottom:14px}
       .field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
       .field .help{font-size:12.5px;color:var(--muted);margin-top:4px}
@@ -231,7 +236,8 @@
          rail redesign is undone): a flush strip of solid pastel blocks fixed
          to the right edge on desktop, full height, no gaps, no rounded pills,
          no card behind them. The month being viewed shows NO border or
-         outline — it is simply a little larger than the others (scaled up).
+         outline — it is simply a little larger than the others (scaled up)
+         with a small, soft drop shadow so it lifts slightly above them.
          Hovering any month gives a small, smooth lift/scale transition.
          The current month is a solid dark block. On tablet & mobile
          the strip becomes an in-flow row of blocks so it never covers text. */
@@ -240,10 +246,10 @@
       .month-tabs button:last-child{border-bottom:0}
       .month-tabs button:focus,.month-tabs button:focus-visible{outline:none;box-shadow:none}
       .month-tabs button:hover{filter:brightness(1.05);transform:scale(1.07);position:relative;z-index:1}
-      .month-tabs button.viewing{box-shadow:none;outline:none;transform:scale(1.16);position:relative;z-index:2;font-weight:800}
+      .month-tabs button.viewing{box-shadow:0 3px 10px rgba(38,34,59,.30);outline:none;transform:scale(1.16);position:relative;z-index:2;font-weight:800}
       .month-tabs button.viewing:hover{transform:scale(1.18)}
       .month-tabs button.current{background:#26223B;color:#fff}
-      .month-tabs button.current.viewing{box-shadow:none;outline:none;transform:scale(1.16)}
+      .month-tabs button.current.viewing{box-shadow:0 3px 10px rgba(38,34,59,.30);outline:none;transform:scale(1.16)}
       .month-tabs button.current.viewing:hover{transform:scale(1.18)}
       .month-tabs button:nth-child(1){--mtc:#F3C6D8}.month-tabs button:nth-child(2){--mtc:#F6CDB4}
       .month-tabs button:nth-child(3){--mtc:#CDEBD2}.month-tabs button:nth-child(4){--mtc:#BEE3EE}
@@ -253,7 +259,8 @@
       .month-tabs button:nth-child(11){--mtc:#F0BFC9}.month-tabs button:nth-child(12){--mtc:#C9BFF0}
       [data-theme="midnight"] .month-tabs button{--mtt:#F1EEFA;border-bottom-color:rgba(255,255,255,.10)}
       [data-theme="midnight"] .month-tabs button.current{background:var(--accent);color:#17122E}
-      [data-theme="midnight"] .month-tabs button.current.viewing{box-shadow:none;outline:none}
+      [data-theme="midnight"] .month-tabs button.viewing{box-shadow:0 3px 12px rgba(0,0,0,.55)}
+      [data-theme="midnight"] .month-tabs button.current.viewing{box-shadow:0 3px 12px rgba(0,0,0,.55);outline:none}
       [data-theme="midnight"] .month-tabs button:nth-child(1){--mtc:#59344A}[data-theme="midnight"] .month-tabs button:nth-child(2){--mtc:#5F4230}
       [data-theme="midnight"] .month-tabs button:nth-child(3){--mtc:#2F4F3A}[data-theme="midnight"] .month-tabs button:nth-child(4){--mtc:#2C4A5E}
       [data-theme="midnight"] .month-tabs button:nth-child(5){--mtc:#5C4E26}[data-theme="midnight"] .month-tabs button:nth-child(6){--mtc:#5E3542}
@@ -299,9 +306,10 @@
       .month-pop-grid button:focus,.month-pop-grid button:focus-visible{outline:none;box-shadow:none}
       .month-pop-grid button:hover{border-color:transparent;transform:translateY(-1px) scale(1.05)}
       .month-pop-grid button.current{box-shadow:none;outline:none;font-weight:800}
-      .month-pop-grid button.viewing{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none;outline:none;transform:scale(1.08);font-weight:800;position:relative;z-index:1}
+      .month-pop-grid button.viewing{background:var(--accent-soft);color:var(--accent-ink);box-shadow:0 4px 12px rgba(38,34,59,.20);outline:none;transform:scale(1.08);font-weight:800;position:relative;z-index:1}
       .month-pop-grid button.viewing:hover{transform:translateY(-1px) scale(1.1)}
-      .month-pop-grid button.current.viewing{box-shadow:none;outline:none;transform:scale(1.08)}
+      .month-pop-grid button.current.viewing{box-shadow:0 4px 12px rgba(38,34,59,.20);outline:none;transform:scale(1.08)}
+      [data-theme="midnight"] .month-pop-grid button.viewing,[data-theme="midnight"] .month-pop-grid button.current.viewing{box-shadow:0 4px 14px rgba(0,0,0,.5)}
       .month-pop-grid button.current.viewing:hover{transform:translateY(-1px) scale(1.1)}
       /* year selector — a stepper in the Planner head (‹ 2027 ›) plus a year
          nav row and year grid inside the month popup. Same language as the
@@ -431,6 +439,74 @@
         .cal-grid{gap:3px}
         .month-tabs{margin:10px 12px 0;width:calc(100% - 24px)}
       }
+      /* ---------- Phone type & icon scale (max-width 640px) ----------
+         On phone widths everything reads a step smaller — headings, body
+         text, buttons, chips and icons — with a little more breathing room
+         between rows, so nothing feels cramped or overflows. Touch targets
+         keep their comfortable heights (44px buttons/chips/icon buttons
+         from the phone rules above); only the labels and glyphs shrink.
+         Desktop and tablet sizes are untouched. */
+      @media (max-width:640px){
+        body{font-size:14px;line-height:1.45}
+        main{padding-top:16px}
+        .greeting{font-size:26px}
+        .date-line{font-size:10.5px}
+        .kicker{font-size:10.5px;margin-bottom:6px}
+        .card{border-radius:16px}
+        h3.serif{font-size:19px!important}
+        .sheet-head h2{font-size:20px}
+        .small{font-size:12px}
+        .tiny{font-size:11px}
+        .italic-note{font-size:13.5px}
+        .btn{padding:8px 14px;font-size:14px;gap:6px}
+        .btn svg{width:16px;height:16px}
+        .btn-sm{font-size:12.5px;padding:5px 11px}
+        .chip{font-size:12.5px;padding:6px 11px;gap:6px}
+        .chip .dot{width:7px;height:7px}
+        .tag{font-size:10.5px;padding:2px 8px}
+        .icon-btn svg{width:16px;height:16px}
+        .list-row{gap:9px;padding:11px 2px}
+        .list-row .amt{font-size:16px}
+        .stat-box{padding:13px 14px;border-radius:13px}
+        .stat-box .s-value{font-size:24px}
+        .stat-box .s-label{font-size:11.5px}
+        .field{margin-bottom:12px}
+        .field label{font-size:12px}
+        .field .help{font-size:11.5px}
+        .input,select.input,textarea.input{padding:9px 11px;border-radius:10px}
+        .task{gap:9px;padding:10px 11px;border-radius:12px}
+        .task .box{width:22px;height:22px;flex-basis:22px;border-radius:7px}
+        .task svg{width:13px;height:13px}
+        .task .t-time{font-size:11px}
+        .now-banner .num{width:38px;height:38px;flex-basis:38px;font-size:17px}
+        .now-banner .nb-text{font-size:18px}
+        .now-banner .nb-kicker{font-size:10px}
+        .safe-card{border-radius:18px}
+        .preset-row{gap:6px;margin-top:12px}
+        .month-tabs button{min-width:52px;padding:8px 9px}
+        .month-pop-grid button{font-size:13px}
+        .year-pop-grid button{font-size:13.5px}
+        .year-step-label{font-size:14px;min-width:58px}
+        .year-step-btn{padding:8px 11px;font-size:17px}
+        .more-item{gap:10px;padding:11px 13px;font-size:14px}
+        .more-item svg{width:18px;height:18px;flex-basis:18px}
+        .qa-row{gap:9px;padding:9px 12px;font-size:14px}
+        .qa-row svg{width:16px;height:16px;flex-basis:16px}
+        .bottom-nav button{font-size:10px}
+        .bottom-nav button svg{width:19px;height:19px;flex-basis:19px}
+        .switch .track{width:40px;height:23px;flex-basis:40px}
+        .switch .track::after{width:17px;height:17px}
+        .switch[aria-checked="true"] .track::after{left:20px}
+        .key-btn{font-size:13.5px;min-height:42px;padding:10px 6px}
+        .lw-amount .big{font-size:28px}
+        .lw-label{font-size:11.5px}
+        .lw-count{font-size:11px}
+        .foot-bar{font-size:12px;gap:10px}
+        .toast{font-size:13.5px;padding:10px 16px}
+        .empty-box{padding:14px}
+        .progress{height:8px}
+        .example-banner{font-size:13px}
+      }
       .view{display:none}
       .view.active{display:block;animation:fade .25s ease}
       @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -514,7 +590,7 @@
             </div>
             <span class="tag" id="nowTime" style="background:rgba(255,255,255,.12);color:#fff">10 sec</span>
             <button type="button" class="btn" id="nowBtn">Show me</button>
-            <button type="button" class="btn" id="nowEditBtn" aria-label="Edit the Right Now text">Edit</button>
+            <button type="button" class="btn" id="nowEditBtn" aria-label="Edit the Right Now text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg></button>
           </div>
 
           <!-- empty-planner welcome — only shown while the planner is empty -->
@@ -1117,6 +1193,9 @@
       var DOWS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
       function fmtDate(d) { return DOWS[(d.getDay() + 6) % 7] + " " + d.getDate() + " " + MONTHS_S[d.getMonth()]; }
       function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+      /* icon-only row actions used across every list in the app */
+      var EDIT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg>';
+      var TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>';
       var PALETTES = ["var(--pink)", "var(--peach)", "var(--mint)", "var(--sky)", "var(--lilac)", "var(--butter)", "var(--rose)"];
       var DONUT_COLORS = ["#D96C4A", "#8B6FE8", "#3E9B6E", "#5AA7C7", "#C99A2E", "#C45B84", "#76708F"];
 
@@ -1190,6 +1269,38 @@
           && (!state.customMiles || state.customMiles.length === 0)
           && !state.nowText
           && !(state.taskEdits && Object.keys(state.taskEdits).length);
+      }
+
+      /* ================= on-device saving (localStorage) =================
+         The whole planner state is saved to this browser's local storage
+         on every change (saveState runs at the end of every render), and
+         loaded back on open — so a refresh, a closed tab or a restarted
+         browser NEVER wipes a customer's spends, bills, incomes, goals,
+         debts, envelopes, categories, settings or notes. A first visit
+         with nothing saved still opens on the empty planner, and the only
+         ways back to empty stay the explicit ones: "Clear back to empty
+         planner" and "Erase everything", which replace the state and are
+         then saved like any other change. Storage failures (private mode,
+         full quota) are swallowed — the planner keeps working in memory. */
+      var STORAGE_KEY = "adhd-budget-planner:state:v1";
+      function saveState() {
+        if (!state) return;
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* keep going in memory */ }
+      }
+      function loadSavedState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var data = JSON.parse(raw);
+          if (!data || !data.settings || !Array.isArray(data.bills) || !Array.isArray(data.spends)) return null;
+          var s = Object.assign(emptyState(), data);
+          s.settings = Object.assign(emptyState().settings, data.settings || {});
+          if (!Array.isArray(s.categories) || !s.categories.length) s.categories = CATS_DEFAULT.slice();
+          if (!Array.isArray(s.customMiles)) s.customMiles = [];
+          if (!s.taskEdits || typeof s.taskEdits !== "object") s.taskEdits = {};
+          if (typeof s.nowText !== "string") s.nowText = "";
+          return s;
+        } catch (e) { return null; }
       }
 
       /* ================= money formatting ================= */
@@ -1489,6 +1600,7 @@
         return state.settings.name ? g + ", " + state.settings.name : g;
       }
       function renderToday() {
+        saveState();
         var t = today(), c = computeSafe(), key = monthKey(t);
         $("todayDateLine").textContent = (DOWS[(t.getDay() + 6) % 7] + ", " + t.getDate() + " " + MONTHS[t.getMonth()]).toUpperCase();
         $("greeting").textContent = greetingText();
@@ -1567,7 +1679,7 @@
         $("taskList").innerHTML = tasks.map(function (x, i) {
           var ov = (state.taskEdits || {})[i] || {};
           var label = ov.label || x.label, time = ov.time || x.time;
-          return '<div class="task' + (x.done ? " done" : "") + '"><button type="button" class="task-main" data-task="' + i + '"><span class="box">' + (x.done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' : "") + '</span><span class="t-label">' + esc(label) + '</span><span class="t-time">' + esc(time) + '</span></button><button type="button" class="btn btn-ghost btn-sm row-edit" data-task-edit="' + i + '" aria-label="Edit this small thing">Edit</button></div>';
+          return '<div class="task' + (x.done ? " done" : "") + '"><button type="button" class="task-main" data-task="' + i + '"><span class="box">' + (x.done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' : "") + '</span><span class="t-label">' + esc(label) + '</span><span class="t-time">' + esc(time) + '</span></button><button type="button" class="btn btn-ghost btn-sm row-edit" data-task-edit="' + i + '" aria-label="Edit this small thing">' + EDIT_ICON + '</button></div>';
         }).join("");
         document.querySelectorAll("[data-task]").forEach(function (b) {
           b.addEventListener("click", function () { var x = window.__tasks[+b.getAttribute("data-task")]; if (x && !x.done) x.act(); });
@@ -1585,7 +1697,7 @@
 
         /* brain dump */
         $("brainList").innerHTML = state.brain.map(function (n) {
-          return '<div class="list-row"><span class="grow">' + esc(n.text) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-brain-edit="' + n.id + '" aria-label="Edit note">Edit</button><button type="button" class="icon-btn" data-brain-del="' + n.id + '" aria-label="Remove note">✕</button></div>';
+          return '<div class="list-row"><span class="grow">' + esc(n.text) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-brain-edit="' + n.id + '" aria-label="Edit note">' + EDIT_ICON + '</button><button type="button" class="icon-btn" data-brain-del="' + n.id + '" aria-label="Remove note">' + TRASH_ICON + '</button></div>';
         }).join("");
         document.querySelectorAll("[data-brain-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.brain = state.brain.filter(function (n) { return n.id !== b.getAttribute("data-brain-del"); }); renderAll(); });
@@ -1631,7 +1743,7 @@
       }
 
       function spendRow(s) {
-        return '<div class="list-row"><span class="chip" style="background:' + catColor(s.category) + '"><span class="dot"></span>' + esc(s.category) + '</span><span class="grow">' + esc(s.note || s.category) + (s.owed ? ' <span class="tag warn">owed back</span>' : "") + '<div class="tiny muted">' + fmtDate(fromISO(s.date)) + (s.from ? " · paid from " + esc(s.from.toLowerCase()) : "") + '</div></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-spend-edit="' + s.id + '" aria-label="Edit spend">Edit</button><button type="button" class="icon-btn" data-spend-del="' + s.id + '" aria-label="Delete spend">✕</button></div>';
+        return '<div class="list-row"><span class="chip" style="background:' + catColor(s.category) + '"><span class="dot"></span>' + esc(s.category) + '</span><span class="grow">' + esc(s.note || s.category) + (s.owed ? ' <span class="tag warn">owed back</span>' : "") + '<div class="tiny muted">' + fmtDate(fromISO(s.date)) + (s.from ? " · paid from " + esc(s.from.toLowerCase()) : "") + '</div></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-spend-edit="' + s.id + '" aria-label="Edit spend">' + EDIT_ICON + '</button><button type="button" class="icon-btn" data-spend-del="' + s.id + '" aria-label="Delete spend">' + TRASH_ICON + '</button></div>';
       }
       function bindSpendRows(box) {
         if (!box) return;
@@ -1747,8 +1859,8 @@
           var dInc = state.incomes.filter(function (s) { return s.date === selectedDay; });
           var dBills = state.bills.filter(function (b) { return iso(billDateIn(b, sd)) === selectedDay; });
           var html = "";
-          dBills.forEach(function (b) { html += '<div class="list-row"><span class="grow"><strong>' + esc(b.name) + '</strong> <span class="muted small">bill due</span></span><span class="amt">' + fmt(b.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + b.id + '" aria-label="Edit bill">Edit</button></div>'; });
-          dInc.forEach(function (s) { html += '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong> <span class="tag good">money in</span></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-inc-edit="' + s.id + '" aria-label="Edit money in">Edit</button></div>'; });
+          dBills.forEach(function (b) { html += '<div class="list-row"><span class="grow"><strong>' + esc(b.name) + '</strong> <span class="muted small">bill due</span></span><span class="amt">' + fmt(b.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + b.id + '" aria-label="Edit bill">' + EDIT_ICON + '</button></div>'; });
+          dInc.forEach(function (s) { html += '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong> <span class="tag good">money in</span></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-inc-edit="' + s.id + '" aria-label="Edit money in">' + EDIT_ICON + '</button></div>'; });
           dSpends.forEach(function (s) { html += spendRow(s); });
           $("dayDetail").innerHTML = html || '<p class="muted" style="margin:0">Nothing on this day. Quiet days are good days.</p>';
           bindSpendRows($("dayDetail"));
@@ -1817,9 +1929,9 @@
           var when = r.paid ? "paid for " + MONTHS[t.getMonth()] : r.overdue ? "was due " + fmtDate(r.d) : "due " + fmtDate(r.next);
           var tag = r.paid ? '<span class="tag good">paid</span>' : r.overdue ? '<span class="tag bad">overdue</span>' : daysBetween(t, r.next) === 0 ? '<span class="tag warn">due today</span>' : daysBetween(t, r.next) <= 3 ? '<span class="tag warn">soon</span>' : "";
           return '<div class="list-row"><span class="grow"><strong>' + esc(r.b.name) + "</strong> " + tag + '<div class="small muted">' + when + " · " + esc(r.b.freq || "monthly") + " · day " + r.b.dueDay + (r.b.category && r.b.category !== "Bills & rent" ? " · " + esc(r.b.category) : "") + "</div>" + (r.b.note ? '<div class="small muted">' + esc(r.b.note) + "</div>" : "") + '</span><span class="amt">' + fmt(r.b.amount) + "</span>"
-            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + r.b.id + '" aria-label="Edit bill">Edit</button>'
+            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + r.b.id + '" aria-label="Edit bill">' + EDIT_ICON + '</button>'
             + '<button type="button" class="btn ' + (r.paid ? "btn-ghost" : "btn-primary") + ' btn-sm" data-bill-toggle="' + r.b.id + '">' + (r.paid ? "Undo" : "Mark paid") + "</button>"
-            + '<button type="button" class="icon-btn" data-bill-del="' + r.b.id + '" aria-label="Delete bill">✕</button></div>';
+            + '<button type="button" class="icon-btn" data-bill-del="' + r.b.id + '" aria-label="Delete bill">' + TRASH_ICON + '</button></div>';
         }
         $("billsUpcoming").innerHTML = unpaid.length ? unpaid.map(rowHtml).join("") : '<div class="empty-box"><span class="italic-note">nothing waiting. every bill this month is ticked off.</span></div>';
         $("billsPaid").innerHTML = paid.length ? paid.map(rowHtml).join("") : '<p class="muted" style="margin:0">Nothing marked paid yet this month.</p>';
@@ -1852,7 +1964,7 @@
         $("pdExpected").textContent = state.payday.amount > 0 ? fmt(state.payday.amount) : "—";
         var list = monthIncomes(key).slice().reverse();
         $("incomeList").innerHTML = list.length ? list.map(function (s) {
-          return '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong><div class="small muted">' + fmtDate(fromISO(s.date)) + " · " + esc(s.kind || "Money in") + (s.repeat && s.repeat !== "Once only" ? " · repeats " + esc(s.repeat.toLowerCase()) : "") + "</div>" + (s.note ? '<div class="small muted">' + esc(s.note) + "</div>" : "") + '</span><span class="amt" style="color:var(--good)">+ ' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-inc-edit="' + s.id + '" aria-label="Edit money in">Edit</button><button type="button" class="icon-btn" data-inc-del="' + s.id + '" aria-label="Delete income">✕</button></div>';
+          return '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong><div class="small muted">' + fmtDate(fromISO(s.date)) + " · " + esc(s.kind || "Money in") + (s.repeat && s.repeat !== "Once only" ? " · repeats " + esc(s.repeat.toLowerCase()) : "") + "</div>" + (s.note ? '<div class="small muted">' + esc(s.note) + "</div>" : "") + '</span><span class="amt" style="color:var(--good)">+ ' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-inc-edit="' + s.id + '" aria-label="Edit money in">' + EDIT_ICON + '</button><button type="button" class="icon-btn" data-inc-del="' + s.id + '" aria-label="Delete income">' + TRASH_ICON + '</button></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">nothing in yet this month. paychecks, refunds, birthday money — it all counts.</span></div>';
         $("incomeTotal").textContent = fmt(monthIn(key));
         document.querySelectorAll("[data-inc-del]").forEach(function (b) {
@@ -1876,8 +1988,8 @@
             + '<button type="button" class="btn btn-soft btn-sm" data-goal-add="' + g.id + '">Add to goal</button>'
             + '<button type="button" class="btn btn-ghost btn-sm" data-goal-take="' + g.id + '">Take out</button>'
             + '<span style="flex:1"></span><span class="small muted">' + fmt(Math.max(0, g.target - g.saved)) + ' to go</span>'
-            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-goal-edit="' + g.id + '" aria-label="Edit goal">Edit</button>'
-            + '<button type="button" class="icon-btn" data-goal-del="' + g.id + '" aria-label="Delete goal">✕</button></div></div>';
+            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-goal-edit="' + g.id + '" aria-label="Edit goal">' + EDIT_ICON + '</button>'
+            + '<button type="button" class="icon-btn" data-goal-del="' + g.id + '" aria-label="Delete goal">' + TRASH_ICON + '</button></div></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">no goals yet. one small one is a great start — even ' + fmt(50, 0) + ' put aside counts.</span></div>';
         document.querySelectorAll("[data-goal-add],[data-goal-take]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1912,7 +2024,7 @@
             + '<div class="small muted" style="margin-bottom:10px">Minimum ' + fmt(d.min || 0) + "/month" + (d.apr ? " · " + d.apr + "% APR" : "") + " · due day " + d.dueDay + "</div>" + (d.note ? '<div class="small muted" style="margin:-4px 0 10px">' + esc(d.note) + "</div>" : "")
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="input" style="max-width:130px" type="number" min="0" step="0.01" placeholder="Payment" data-debt-amt="' + d.id + '" />'
             + '<button type="button" class="btn btn-soft btn-sm" data-debt-pay="' + d.id + '">Log a payment</button>'
-            + '<span style="flex:1"></span><button type="button" class="btn btn-ghost btn-sm row-edit" data-debt-edit="' + d.id + '" aria-label="Edit debt">Edit</button><button type="button" class="icon-btn" data-debt-del="' + d.id + '" aria-label="Delete debt">✕</button></div></div>';
+            + '<span style="flex:1"></span><button type="button" class="btn btn-ghost btn-sm row-edit" data-debt-edit="' + d.id + '" aria-label="Edit debt">' + EDIT_ICON + '</button><button type="button" class="icon-btn" data-debt-del="' + d.id + '" aria-label="Delete debt">' + TRASH_ICON + '</button></div></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">no debts listed. if that\'s true, wonderful. if not, adding one honest line is the hardest part — and it\'s done in a minute.</span></div>';
         document.querySelectorAll("[data-debt-pay]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1944,8 +2056,8 @@
             + (e.note ? '<div class="small muted" style="margin:-4px 0 10px">' + esc(e.note) + "</div>" : "")
             + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">' + (over ? fmt(spent - e.cap) + " over — the money was already counted once, no double guilt." : fmt(Math.max(0, e.cap - spent)) + " of room left") + '</span><span style="flex:1"></span>'
             + '<button type="button" class="btn btn-ghost btn-sm" data-env-log="' + esc(e.category) + '">Log ' + esc(e.category) + ' spend</button>'
-            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-env-edit="' + e.id + '" aria-label="Edit envelope">Edit</button>'
-            + '<button type="button" class="icon-btn" data-env-del="' + e.id + '" aria-label="Delete envelope">✕</button></div></div>';
+            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-env-edit="' + e.id + '" aria-label="Edit envelope">' + EDIT_ICON + '</button>'
+            + '<button type="button" class="icon-btn" data-env-del="' + e.id + '" aria-label="Delete envelope">' + TRASH_ICON + '</button></div></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">no envelopes yet. try one for the spending that sneaks up on you — groceries, coffee, fun.</span></div>';
         document.querySelectorAll("[data-env-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.envelopes = state.envelopes.filter(function (x) { return x.id !== b.getAttribute("data-env-del"); }); renderAll(); });
@@ -1964,7 +2076,7 @@
         }).join("");
         var cm = state.customMiles || [];
         $("mileCustom").innerHTML = cm.length ? cm.map(function (m) {
-          return '<div class="list-row"><button type="button" data-mile-toggle="' + m.id + '" aria-label="Mark milestone ' + (m.done ? "not done" : "done") + '" style="width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 26px;cursor:pointer;padding:0;' + (m.done ? "background:var(--good);color:#fff;border:2px solid var(--good)" : "background:none;border:2px solid var(--line-2);color:transparent") + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button><span class="grow' + (m.done ? "" : " muted") + '">' + esc(m.label) + (m.note ? '<div class="small muted">' + esc(m.note) + "</div>" : "") + '</span><strong>' + (m.done ? "done" : "not yet") + '</strong><button type="button" class="btn btn-ghost btn-sm row-edit" data-mile-edit="' + m.id + '" aria-label="Edit milestone">Edit</button><button type="button" class="icon-btn" data-mile-del="' + m.id + '" aria-label="Delete milestone">✕</button></div>';
+          return '<div class="list-row"><button type="button" data-mile-toggle="' + m.id + '" aria-label="Mark milestone ' + (m.done ? "not done" : "done") + '" style="width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 26px;cursor:pointer;padding:0;' + (m.done ? "background:var(--good);color:#fff;border:2px solid var(--good)" : "background:none;border:2px solid var(--line-2);color:transparent") + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button><span class="grow' + (m.done ? "" : " muted") + '">' + esc(m.label) + (m.note ? '<div class="small muted">' + esc(m.note) + "</div>" : "") + '</span><strong>' + (m.done ? "done" : "not yet") + '</strong><button type="button" class="btn btn-ghost btn-sm row-edit" data-mile-edit="' + m.id + '" aria-label="Edit milestone">' + EDIT_ICON + '</button><button type="button" class="icon-btn" data-mile-del="' + m.id + '" aria-label="Delete milestone">' + TRASH_ICON + '</button></div>';
         }).join("") : '<p class="muted" style="margin:0">None yet — add one with the button above: a first amount kept aside, a card cleared, anything that proves it\'s working.</p>';
         document.querySelectorAll("[data-mile-toggle]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1995,7 +2107,7 @@
         $("themeLight").setAttribute("aria-pressed", s.theme === "light" ? "true" : "false");
         $("themeMidnight").setAttribute("aria-pressed", s.theme === "midnight" ? "true" : "false");
         $("setCats").innerHTML = state.categories.map(function (c, i) {
-          return '<span class="chip" style="background:' + PALETTES[c.color % PALETTES.length] + '"><span class="dot"></span>' + esc(c.name) + '<button type="button" data-cat-del="' + i + '" aria-label="Remove ' + esc(c.name) + '" style="background:none;border:0;font-weight:700;min-height:28px;padding:0 2px">✕</button></span>';
+          return '<span class="chip" style="background:' + PALETTES[c.color % PALETTES.length] + '"><span class="dot"></span>' + esc(c.name) + '<button type="button" data-cat-del="' + i + '" aria-label="Remove ' + esc(c.name) + '" style="background:none;border:0;font-weight:700;min-height:28px;padding:0 2px">' + TRASH_ICON + '</button></span>';
         }).join("");
         document.querySelectorAll("[data-cat-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.categories.splice(+b.getAttribute("data-cat-del"), 1); renderAll(); });
@@ -2009,6 +2121,7 @@
       }
 
       function renderAll() {
+        saveState();
         document.documentElement.setAttribute("data-theme", state.settings.theme);
         buildNav();
         renderToday(); renderPlanner(); renderBills(); renderMoneyIn();
@@ -2258,7 +2371,7 @@
             toast("Milestone added");
           }
         } else if (formKind === "brain") {
-          if (!v("text")) { toast("Write the note first — or use the ✕ to remove it"); return; }
+          if (!v("text")) { toast("Write the note first — or use the trash icon to remove it"); return; }
           if (e) { e.text = v("text"); toast("Note updated"); }
         } else if (formKind === "task") {
           if (!state.taskEdits) state.taskEdits = {};
@@ -2627,10 +2740,17 @@
       }
 
       /* ================= init ================= */
-      /* The planner always opens EMPTY. Example data is never seeded
-         automatically — it loads only when the customer taps
-         "Load example data" (Today welcome or Settings). */
-      state = emptyState();
+      /* The planner opens with whatever is saved on this device, so a
+         refresh brings the customer's own planner straight back. With
+         nothing saved (a first visit, or right after an explicit clear)
+         it opens EMPTY. Example data is never seeded automatically — it
+         loads only when the customer taps "Load example data" (Today
+         welcome or Settings). */
+      state = loadSavedState() || emptyState();
+      /* Safety net: persist once more as the page goes away, so even a
+         change that somehow skipped a render is never lost on refresh. */
+      window.addEventListener("pagehide", saveState);
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveState(); });
       viewMonth = today();
       selectedDay = iso(today());
       wire();
