@@ -183,6 +183,11 @@
       .task.done .t-label{color:var(--muted);text-decoration:line-through}
       .task .t-time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
       .task svg{width:15px;height:15px}
+      /* a task row is a div holding a main action button plus its own Edit
+         button (buttons can't nest) — the main button keeps the row look */
+      .task-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:28px;min-width:0}
+      .task-main .t-label{flex:1;min-width:0}
+      .row-edit{flex:0 0 auto}
 
       /* ---------- Header / banner ---------- */
       .page-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -225,16 +230,21 @@
       /* month tabs — REVERTED to the original design (the floating pastel pill
          rail redesign is undone): a flush strip of solid pastel blocks fixed
          to the right edge on desktop, full height, no gaps, no rounded pills,
-         no card behind them. The month being viewed gets a plain inset
-         outline; the current month is a solid dark block. On tablet & mobile
+         no card behind them. The month being viewed shows NO border or
+         outline — it is simply a little larger than the others (scaled up).
+         Hovering any month gives a small, smooth lift/scale transition.
+         The current month is a solid dark block. On tablet & mobile
          the strip becomes an in-flow row of blocks so it never covers text. */
       .month-tabs{position:fixed;right:0;top:0;height:100vh;height:100dvh;width:38px;display:flex;flex-direction:column;gap:0;z-index:5;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
-      .month-tabs button{--mtc:var(--lilac);--mtt:#3A3358;flex:1 1 0;border:0;border-bottom:1px solid rgba(38,34,59,.08);background:var(--mtc);color:var(--mtt);border-radius:0;writing-mode:vertical-rl;font-size:10.5px;font-weight:700;letter-spacing:.22em;padding:6px 0;min-height:0;display:grid;place-items:center}
+      .month-tabs button{--mtc:var(--lilac);--mtt:#3A3358;flex:1 1 0;border:0;border-bottom:1px solid rgba(38,34,59,.08);background:var(--mtc);color:var(--mtt);border-radius:0;writing-mode:vertical-rl;font-size:10.5px;font-weight:700;letter-spacing:.22em;padding:6px 0;min-height:0;display:grid;place-items:center;outline:none;transition:transform .18s ease,filter .18s ease;transform-origin:right center}
       .month-tabs button:last-child{border-bottom:0}
-      .month-tabs button:hover{filter:brightness(1.05)}
-      .month-tabs button.viewing{box-shadow:inset 0 0 0 2px var(--mtt)}
+      .month-tabs button:focus,.month-tabs button:focus-visible{outline:none;box-shadow:none}
+      .month-tabs button:hover{filter:brightness(1.05);transform:scale(1.07);position:relative;z-index:1}
+      .month-tabs button.viewing{box-shadow:none;outline:none;transform:scale(1.16);position:relative;z-index:2;font-weight:800}
+      .month-tabs button.viewing:hover{transform:scale(1.18)}
       .month-tabs button.current{background:#26223B;color:#fff}
-      .month-tabs button.current.viewing{box-shadow:inset 0 0 0 2px #fff}
+      .month-tabs button.current.viewing{box-shadow:none;outline:none;transform:scale(1.16)}
+      .month-tabs button.current.viewing:hover{transform:scale(1.18)}
       .month-tabs button:nth-child(1){--mtc:#F3C6D8}.month-tabs button:nth-child(2){--mtc:#F6CDB4}
       .month-tabs button:nth-child(3){--mtc:#CDEBD2}.month-tabs button:nth-child(4){--mtc:#BEE3EE}
       .month-tabs button:nth-child(5){--mtc:#F6E3AE}.month-tabs button:nth-child(6){--mtc:#F5BFC9}
@@ -243,7 +253,7 @@
       .month-tabs button:nth-child(11){--mtc:#F0BFC9}.month-tabs button:nth-child(12){--mtc:#C9BFF0}
       [data-theme="midnight"] .month-tabs button{--mtt:#F1EEFA;border-bottom-color:rgba(255,255,255,.10)}
       [data-theme="midnight"] .month-tabs button.current{background:var(--accent);color:#17122E}
-      [data-theme="midnight"] .month-tabs button.current.viewing{box-shadow:inset 0 0 0 2px #17122E}
+      [data-theme="midnight"] .month-tabs button.current.viewing{box-shadow:none;outline:none}
       [data-theme="midnight"] .month-tabs button:nth-child(1){--mtc:#59344A}[data-theme="midnight"] .month-tabs button:nth-child(2){--mtc:#5F4230}
       [data-theme="midnight"] .month-tabs button:nth-child(3){--mtc:#2F4F3A}[data-theme="midnight"] .month-tabs button:nth-child(4){--mtc:#2C4A5E}
       [data-theme="midnight"] .month-tabs button:nth-child(5){--mtc:#5C4E26}[data-theme="midnight"] .month-tabs button:nth-child(6){--mtc:#5E3542}
@@ -256,11 +266,66 @@
          on top of any text. */
       @media (max-width:1280px){
         .app{flex-direction:column}
-        .month-tabs{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:nowrap;gap:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;z-index:auto}
-        .month-tabs button{flex:1 1 0;writing-mode:horizontal-tb;border-radius:0;border-bottom:0;border-right:1px solid rgba(38,34,59,.08);padding:10px 2px;min-height:44px;letter-spacing:.06em;font-size:10.5px}
+        /* Row mode is movable: each month keeps a comfortable width and the
+           row scrolls / swipes sideways instead of squeezing all 12 months
+           into the screen width — no cramped, cut-off or overlapping labels. */
+        .month-tabs{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:nowrap;gap:0;padding:4px 3px;background:transparent;border:0;border-radius:0;box-shadow:none;z-index:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+        .month-tabs::-webkit-scrollbar{display:none}
+        .month-tabs button{flex:1 0 auto;min-width:64px;writing-mode:horizontal-tb;border-radius:0;border-bottom:0;border-right:1px solid rgba(38,34,59,.08);padding:10px 12px;min-height:44px;letter-spacing:.06em;font-size:10.5px;scroll-snap-align:start;transform-origin:center}
+        .month-tabs button:hover{transform:translateY(-1px) scale(1.06)}
+        .month-tabs button.viewing,.month-tabs button.current.viewing{transform:scale(1.1)}
+        .month-tabs button.viewing:hover,.month-tabs button.current.viewing:hover{transform:translateY(-1px) scale(1.12)}
         .month-tabs button:last-child{border-right:0}
         [data-theme="midnight"] .month-tabs button{border-right-color:rgba(255,255,255,.10)}
       }
+      /* month picker — a light popover under the Planner's month title.
+         Tapping the title opens it; it floats on a soft shadow with a gentle
+         pop-in, lists all 12 months in an airy 3-column grid, and closes on
+         pick, outside tap or Escape. */
+      .month-picker{position:relative;display:inline-block;max-width:100%}
+      .month-title-btn{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:2px 8px 2px 2px;margin:0;font:inherit;color:inherit;text-align:left;border-radius:10px}
+      .month-title-btn:hover{color:var(--accent)}
+      .month-title-btn .month-chev{width:22px;height:22px;flex:0 0 22px;color:var(--accent);transition:transform .25s ease}
+      .month-picker.open .month-chev{transform:rotate(180deg)}
+      .month-pop{position:absolute;top:calc(100% + 10px);left:0;z-index:40;width:min(324px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 48px -16px rgba(38,34,59,.28),0 4px 14px rgba(38,34,59,.08);padding:14px;transform-origin:top left}
+      .month-pop[hidden]{display:none}
+      .month-pop.open{animation:monthPopIn .22s cubic-bezier(.2,.9,.3,1.15)}
+      @keyframes monthPopIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+      [data-theme="midnight"] .month-pop{box-shadow:0 24px 48px -16px rgba(0,0,0,.65),0 4px 14px rgba(0,0,0,.4)}
+      .month-pop-head{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 2px 10px}
+      .month-pop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+      .month-pop-grid button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;background:var(--surface-2);border-radius:12px;padding:10px 4px;min-height:44px;font-weight:600;font-size:14px;color:var(--ink);outline:none;transition:transform .18s ease,background .18s ease,color .18s ease}
+      .month-pop-grid button .mp-dot{width:8px;height:8px;flex:0 0 8px;border-radius:99px;border:1px solid rgba(38,34,59,.14)}
+      .month-pop-grid button:focus,.month-pop-grid button:focus-visible{outline:none;box-shadow:none}
+      .month-pop-grid button:hover{border-color:transparent;transform:translateY(-1px) scale(1.05)}
+      .month-pop-grid button.current{box-shadow:none;outline:none;font-weight:800}
+      .month-pop-grid button.viewing{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none;outline:none;transform:scale(1.08);font-weight:800;position:relative;z-index:1}
+      .month-pop-grid button.viewing:hover{transform:translateY(-1px) scale(1.1)}
+      .month-pop-grid button.current.viewing{box-shadow:none;outline:none;transform:scale(1.08)}
+      .month-pop-grid button.current.viewing:hover{transform:translateY(-1px) scale(1.1)}
+      /* year selector — a stepper in the Planner head (‹ 2027 ›) plus a year
+         nav row and year grid inside the month popup. Same language as the
+         months: no border on the year being viewed, it is just a little
+         larger; hovering gives the same small smooth lift/scale. */
+      .year-stepper{display:inline-flex;align-items:center;gap:4px}
+      .year-step-btn{padding:10px 13px;font-size:19px;line-height:1;font-weight:700}
+      .year-step-label{font-weight:800;min-width:68px;font-size:15.5px}
+      .year-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
+      .year-nav-label{font-size:17px;font-weight:800;letter-spacing:.01em}
+      .year-arrow{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:11px;font-size:19px;line-height:1;color:var(--ink);cursor:pointer;transition:transform .18s ease,background .18s ease}
+      .year-arrow:hover{transform:scale(1.1);background:var(--accent-soft)}
+      .year-pop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+      .year-pop-grid button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;background:var(--surface-2);border-radius:12px;padding:10px 4px;min-height:44px;font-weight:600;font-size:14.5px;color:var(--ink);outline:none;transition:transform .18s ease,background .18s ease,color .18s ease}
+      .year-pop-grid button:focus,.year-pop-grid button:focus-visible{outline:none;box-shadow:none}
+      .year-pop-grid button:hover{border-color:transparent;transform:translateY(-1px) scale(1.05)}
+      .year-pop-grid button.current{box-shadow:none;outline:none;font-weight:800}
+      .year-pop-grid button.viewing{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none;outline:none;transform:scale(1.08);font-weight:800;position:relative;z-index:1}
+      .year-pop-grid button.viewing:hover{transform:translateY(-1px) scale(1.1)}
+      .year-pop-grid .yr-now{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;border-radius:99px;padding:2px 6px}
+      .back-year-btn{width:100%;margin-top:12px}
+      .back-year-btn[hidden]{display:none}
+      #calThisYear[hidden]{display:none}
+      @media (prefers-reduced-motion:reduce){.month-tabs button,.month-pop-grid button,.year-pop-grid button,.year-arrow{transition:none}.month-tabs button:hover,.month-tabs button.viewing,.month-pop-grid button:hover,.month-pop-grid button.viewing,.year-pop-grid button:hover,.year-pop-grid button.viewing,.year-arrow:hover{transform:none}}
       @media (max-width:640px){.cal-cell{min-height:56px;padding:5px 6px}.cal-cell .d-num{font-size:12.5px}.cal-grid{gap:4px}}
 
       /* donut + bars */
@@ -419,11 +484,11 @@
       <div class="month-tabs" id="monthTabs" aria-label="Jump to a month"></div>
 
       <main id="main">
-        <!-- example banner -->
-        <div class="example-banner" id="exampleBanner">
-          <div class="grow"><strong>Try the example first.</strong> These numbers are made up, so you can explore freely — nothing here is real money.</div>
+        <!-- example banner — only shown while example data is loaded -->
+        <div class="example-banner" id="exampleBanner" style="display:none">
+          <div class="grow"><strong>You're looking at example data.</strong> These numbers are made up, so you can explore freely — nothing here is real money.</div>
           <button type="button" class="btn btn-primary btn-sm" id="keepExample">Keep exploring the example</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="startEmpty">Start with an empty planner</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="startEmpty">Clear back to empty planner</button>
         </div>
 
         <!-- ================= TODAY ================= -->
@@ -449,6 +514,18 @@
             </div>
             <span class="tag" id="nowTime" style="background:rgba(255,255,255,.12);color:#fff">10 sec</span>
             <button type="button" class="btn" id="nowBtn">Show me</button>
+            <button type="button" class="btn" id="nowEditBtn" aria-label="Edit the Right Now text">Edit</button>
+          </div>
+
+          <!-- empty-planner welcome — only shown while the planner is empty -->
+          <div class="card" id="emptyWelcome" style="display:none;margin:0 0 18px">
+            <div class="kicker">Your planner is empty</div>
+            <h2 class="serif" style="font-size:24px;margin-bottom:6px">A clean page — start your way</h2>
+            <p class="muted" style="margin:0 0 14px">Nothing is filled in yet, and nothing will be added for you. Add your checking balance in Settings to begin with your own numbers — or load the example data to explore first. You can clear the example back to empty at any time.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" id="loadExampleTodayBtn">Load example data</button>
+              <button type="button" class="btn btn-ghost" id="emptySetupBtn">Set up my planner in Settings</button>
+            </div>
           </div>
 
           <div class="today-grid">
@@ -560,13 +637,38 @@
           <div class="page-head">
             <div class="grow">
               <div class="date-line">Month view</div>
-              <h1 class="greeting" id="calTitle">This month</h1>
-              <div class="muted">Bills, paydays and spending, one calm month at a time.</div>
+              <div class="month-picker" id="monthPicker">
+                <h1 class="greeting">
+                  <button type="button" class="month-title-btn" id="monthPickerBtn" aria-haspopup="true" aria-expanded="false" aria-controls="monthPop">
+                    <span id="calTitle">This month</span>
+                    <svg class="month-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                </h1>
+                <div class="month-pop" id="monthPop" role="menu" aria-label="Jump to a month or year" hidden>
+                  <div class="year-nav">
+                    <button type="button" class="year-arrow" id="popYearPrev" aria-label="Previous year">‹</button>
+                    <span class="year-nav-label" id="popYearLabel">This year</span>
+                    <button type="button" class="year-arrow" id="popYearNext" aria-label="Next year">›</button>
+                  </div>
+                  <div class="month-pop-head">Jump to a month</div>
+                  <div class="month-pop-grid" id="monthPopGrid"></div>
+                  <div class="month-pop-head" style="margin-top:14px">Jump to a year</div>
+                  <div class="year-pop-grid" id="yearPopGrid"></div>
+                  <button type="button" class="btn btn-ghost back-year-btn" id="popBackYear" hidden>Back to this year</button>
+                </div>
+              </div>
+              <div class="muted">Bills, paydays and spending, one calm month at a time. Tap the month to jump, or step through the years.</div>
             </div>
             <div class="head-actions">
+              <div class="year-stepper" role="group" aria-label="Change year">
+                <button type="button" class="btn btn-ghost year-step-btn" id="yearPrev" aria-label="Previous year">‹</button>
+                <button type="button" class="btn btn-ghost year-step-label" id="yearPickBtn" aria-haspopup="true" aria-label="Pick a year">2026</button>
+                <button type="button" class="btn btn-ghost year-step-btn" id="yearNext" aria-label="Next year">›</button>
+              </div>
               <button type="button" class="btn btn-ghost" id="calPrev">← Prev</button>
               <button type="button" class="btn btn-ghost" id="calToday">Today</button>
               <button type="button" class="btn btn-ghost" id="calNext">Next →</button>
+              <button type="button" class="btn btn-ghost" id="calThisYear" hidden>Back to this year</button>
             </div>
           </div>
           <div class="grid-3" style="margin-bottom:18px">
@@ -826,8 +928,8 @@
             </div>
             <hr class="divider" />
             <div class="row" style="align-items:center">
-              <button type="button" class="btn btn-ghost" id="loadExampleBtn" style="flex:0 0 auto">Load the example numbers</button>
-              <button type="button" class="btn btn-ghost" id="startEmptyBtn2" style="flex:0 0 auto">Start with an empty planner</button>
+              <button type="button" class="btn btn-ghost" id="loadExampleBtn" style="flex:0 0 auto">Load example data</button>
+              <button type="button" class="btn btn-ghost" id="startEmptyBtn2" style="flex:0 0 auto">Clear back to empty planner</button>
               <button type="button" class="btn btn-danger" id="eraseBtn" style="flex:0 0 auto">Erase everything…</button>
             </div>
           </div>
@@ -1031,6 +1133,7 @@
           payday: { freq: "biweekly", anchor: iso(today()), amount: 0, early: false },
           categories: CATS_DEFAULT.slice(),
           bills: [], spends: [], incomes: [], goals: [], debts: [], envelopes: [], brain: [], customMiles: [],
+          taskEdits: {}, nowText: "",
           example: false
         };
       }
@@ -1072,6 +1175,21 @@
         ];
         s.brain = [ { id: uid(), text: "Ask about the sink tap when rent is paid" } ];
         return s;
+      }
+      /* True only while nothing of the customer's own (or the example's) is
+         in the planner: no entries, no balances, no notes. Drives the empty
+         welcome on Today — the planner opens in this state and example data
+         only ever appears after an explicit Load tap. */
+      function isEmptyPlanner() {
+        if (!state || state.example) return false;
+        return !state.settings.checking && !state.settings.aside
+          && state.bills.length === 0 && state.spends.length === 0
+          && state.incomes.length === 0 && state.goals.length === 0
+          && state.debts.length === 0 && state.envelopes.length === 0
+          && state.brain.length === 0
+          && (!state.customMiles || state.customMiles.length === 0)
+          && !state.nowText
+          && !(state.taskEdits && Object.keys(state.taskEdits).length);
       }
 
       /* ================= money formatting ================= */
@@ -1260,6 +1378,7 @@
         buildNav(); renderAll();
         window.scrollTo({ top: 0 });
         var mt = $("monthTabs"); if (mt) mt.style.display = id === "planner" ? "flex" : "none";
+        if (id === "planner") scrollMonthTabs(); else closeMonthPop();
       }
 
       /* ================= month tabs ================= */
@@ -1267,17 +1386,101 @@
       var MONTH_TAB_COLORS = ["#F3C6D8", "#F6CDB4", "#CFE8CF", "#BEE0E8", "#F6E3AE", "#F3C6D8", "#D9CFF2", "#BFD4EE", "#BFE6D9", "#F6D9A8", "#F0BFC9", "#C9BFF0"];
       function buildMonthTabs() {
         var now = today();
+        var vy = viewMonth.getFullYear();
+        var isCurYear = vy === now.getFullYear();
+        $("monthTabs").setAttribute("aria-label", "Jump to a month in " + vy);
         $("monthTabs").innerHTML = MONTHS_S.map(function (m, i) {
-          var cls = (i === now.getMonth() ? "current " : "") + (i === viewMonth.getMonth() && viewMonth.getFullYear() === now.getFullYear() ? "viewing" : "");
-          return '<button type="button" class="' + cls + '" data-month="' + i + '" aria-label="Jump to ' + MONTHS[i] + '">' + m.toUpperCase() + "</button>";
+          var cls = (isCurYear && i === now.getMonth() ? "current " : "") + (i === viewMonth.getMonth() ? "viewing" : "");
+          return '<button type="button" class="' + cls + '" data-month="' + i + '" aria-label="Jump to ' + MONTHS[i] + " " + vy + '">' + m.toUpperCase() + "</button>";
         }).join("");
         document.querySelectorAll("[data-month]").forEach(function (b) {
           b.addEventListener("click", function () {
-            viewMonth = new Date(today().getFullYear(), +b.getAttribute("data-month"), 1);
+            viewMonth = new Date(viewMonth.getFullYear(), +b.getAttribute("data-month"), 1);
+            selectedDay = null; renderAll();
+          });
+        });
+        scrollMonthTabs();
+      }
+      /* ================= year selector =================
+         viewMonth already carries the year, and every Planner figure is
+         keyed by monthKey (YYYY-MM) or an ISO date, so moving year moves
+         the calendar, tabs, popup, paydays, bills and spending together —
+         and each year's data stays separate: a spend or a paid-bill tick
+         in 2026 never shows in 2027. */
+      function shiftViewYear(delta) {
+        viewMonth = new Date(viewMonth.getFullYear() + delta, viewMonth.getMonth(), 1);
+        selectedDay = null; renderAll();
+      }
+      function buildYearGrid() {
+        var grid = $("yearPopGrid"); if (!grid) return;
+        var nowY = today().getFullYear(), vy = viewMonth.getFullYear();
+        var start = Math.min(nowY - 4, vy), end = Math.max(nowY + 5, vy), html = "";
+        for (var yr = start; yr <= end; yr++) {
+          var cls = (yr === vy ? "viewing" : "") + (yr === nowY ? " current" : "");
+          html += '<button type="button" role="menuitem" class="' + cls.trim() + '" data-pop-year="' + yr + '" aria-label="Jump to ' + yr + '">' + yr + (yr === nowY ? '<span class="yr-now">now</span>' : "") + "</button>";
+        }
+        grid.innerHTML = html;
+        grid.querySelectorAll("[data-pop-year]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            viewMonth = new Date(+b.getAttribute("data-pop-year"), viewMonth.getMonth(), 1);
             selectedDay = null; renderAll();
           });
         });
       }
+      function syncYearControls() {
+        var nowY = today().getFullYear(), vy = viewMonth.getFullYear();
+        var lbl = $("yearPickBtn"); if (lbl) lbl.textContent = vy;
+        var pl = $("popYearLabel"); if (pl) pl.textContent = vy;
+        var away = vy !== nowY;
+        var b1 = $("calThisYear");
+        if (b1) { b1.hidden = !away; b1.textContent = "Back to " + nowY; }
+        var b2 = $("popBackYear");
+        if (b2) { b2.hidden = !away; b2.textContent = "Back to this year (" + nowY + ")"; }
+      }
+      /* In row mode (tablet & phone) the strip scrolls sideways — bring the
+         month being viewed into sight so it is never hidden off the edge. */
+      function scrollMonthTabs() {
+        var mt = $("monthTabs");
+        if (!mt || !mt.clientWidth || mt.scrollWidth <= mt.clientWidth + 4) return;
+        var act = mt.querySelector("button.viewing") || mt.querySelector("button.current");
+        if (!act) return;
+        mt.scrollLeft = Math.max(0, act.getBoundingClientRect().left - mt.getBoundingClientRect().left + mt.scrollLeft - 14);
+      }
+
+      /* ================= month picker popover ================= */
+      function buildMonthPop() {
+        var now = today();
+        var vy = viewMonth.getFullYear();
+        var isCurYear = vy === now.getFullYear();
+        $("monthPopGrid").innerHTML = MONTHS.map(function (m, i) {
+          var cls = (isCurYear && i === now.getMonth() ? "current " : "") + (i === viewMonth.getMonth() ? "viewing" : "");
+          return '<button type="button" role="menuitem" class="' + cls.trim() + '" data-pop-month="' + i + '" aria-label="Jump to ' + m + " " + vy + '"><span class="mp-dot" style="background:' + MONTH_TAB_COLORS[i] + '"></span>' + MONTHS_S[i] + "</button>";
+        }).join("");
+        document.querySelectorAll("[data-pop-month]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            viewMonth = new Date(viewMonth.getFullYear(), +b.getAttribute("data-pop-month"), 1);
+            selectedDay = null; closeMonthPop(); renderAll();
+          });
+        });
+        buildYearGrid();
+        syncYearControls();
+      }
+      function openMonthPop() {
+        buildMonthPop();
+        var p = $("monthPop");
+        p.hidden = false;
+        p.classList.remove("open"); void p.offsetWidth; p.classList.add("open");
+        $("monthPickerBtn").setAttribute("aria-expanded", "true");
+        $("monthPicker").classList.add("open");
+      }
+      function closeMonthPop() {
+        var p = $("monthPop");
+        if (!p || p.hidden) return;
+        p.hidden = true; p.classList.remove("open");
+        $("monthPickerBtn").setAttribute("aria-expanded", "false");
+        $("monthPicker").classList.remove("open");
+      }
+      function toggleMonthPop() { if ($("monthPop").hidden) openMonthPop(); else closeMonthPop(); }
 
       /* ================= rendering: Today ================= */
       function greetingText() {
@@ -1346,6 +1549,10 @@
           $("nowBtn").textContent = "See the month";
           $("nowBtn").onclick = function () { showView("planner"); };
         }
+        /* the customer's own Right Now wording, if they've edited it, wins
+           over the automatic suggestion (clear it from Edit to go back) */
+        window.__nowText = $("nowText").textContent;
+        if (state.nowText) $("nowText").textContent = state.nowText;
 
         /* three small things */
         var tasks = [
@@ -1358,10 +1565,15 @@
         $("taskCount").textContent = doneN + " of 3 done";
         $("taskNote").textContent = doneN === 3 ? "all three. that's a good day." : doneN === 2 ? "two down. nearly there." : doneN === 1 ? "one down. that counts." : "pick the easiest one. that's the trick.";
         $("taskList").innerHTML = tasks.map(function (x, i) {
-          return '<button type="button" class="task' + (x.done ? " done" : "") + '" data-task="' + i + '"><span class="box">' + (x.done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' : "") + '</span><span class="t-label" style="flex:1">' + esc(x.label) + '</span><span class="t-time">' + x.time + "</span></button>";
+          var ov = (state.taskEdits || {})[i] || {};
+          var label = ov.label || x.label, time = ov.time || x.time;
+          return '<div class="task' + (x.done ? " done" : "") + '"><button type="button" class="task-main" data-task="' + i + '"><span class="box">' + (x.done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' : "") + '</span><span class="t-label">' + esc(label) + '</span><span class="t-time">' + esc(time) + '</span></button><button type="button" class="btn btn-ghost btn-sm row-edit" data-task-edit="' + i + '" aria-label="Edit this small thing">Edit</button></div>';
         }).join("");
         document.querySelectorAll("[data-task]").forEach(function (b) {
           b.addEventListener("click", function () { var x = window.__tasks[+b.getAttribute("data-task")]; if (x && !x.done) x.act(); });
+        });
+        document.querySelectorAll("[data-task-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("task", b.getAttribute("data-task-edit")); });
         });
 
         /* today's log */
@@ -1373,10 +1585,13 @@
 
         /* brain dump */
         $("brainList").innerHTML = state.brain.map(function (n) {
-          return '<div class="list-row"><span class="grow">' + esc(n.text) + '</span><button type="button" class="icon-btn" data-brain-del="' + n.id + '" aria-label="Remove note">✕</button></div>';
+          return '<div class="list-row"><span class="grow">' + esc(n.text) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-brain-edit="' + n.id + '" aria-label="Edit note">Edit</button><button type="button" class="icon-btn" data-brain-del="' + n.id + '" aria-label="Remove note">✕</button></div>';
         }).join("");
         document.querySelectorAll("[data-brain-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.brain = state.brain.filter(function (n) { return n.id !== b.getAttribute("data-brain-del"); }); renderAll(); });
+        });
+        document.querySelectorAll("[data-brain-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("brain", b.getAttribute("data-brain-edit")); });
         });
 
         /* coming up */
@@ -1412,10 +1627,11 @@
         $("footPayday").textContent = c.nextPayday ? c.daysLeft + " days to payday" : "no payday set";
         $("footSafe").textContent = fmt(Math.max(0, c.safeUntil), 0) + " still yours";
         $("exampleBanner").style.display = state.example ? "flex" : "none";
+        $("emptyWelcome").style.display = isEmptyPlanner() ? "block" : "none";
       }
 
       function spendRow(s) {
-        return '<div class="list-row"><span class="chip" style="background:' + catColor(s.category) + '"><span class="dot"></span>' + esc(s.category) + '</span><span class="grow">' + esc(s.note || s.category) + (s.owed ? ' <span class="tag warn">owed back</span>' : "") + '<div class="tiny muted">' + fmtDate(fromISO(s.date)) + (s.from ? " · paid from " + esc(s.from.toLowerCase()) : "") + '</div></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="icon-btn" data-spend-del="' + s.id + '" aria-label="Delete spend">✕</button></div>';
+        return '<div class="list-row"><span class="chip" style="background:' + catColor(s.category) + '"><span class="dot"></span>' + esc(s.category) + '</span><span class="grow">' + esc(s.note || s.category) + (s.owed ? ' <span class="tag warn">owed back</span>' : "") + '<div class="tiny muted">' + fmtDate(fromISO(s.date)) + (s.from ? " · paid from " + esc(s.from.toLowerCase()) : "") + '</div></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-spend-edit="' + s.id + '" aria-label="Edit spend">Edit</button><button type="button" class="icon-btn" data-spend-del="' + s.id + '" aria-label="Delete spend">✕</button></div>';
       }
       function bindSpendRows(box) {
         if (!box) return;
@@ -1424,6 +1640,20 @@
             state.spends = state.spends.filter(function (s) { return s.id !== b.getAttribute("data-spend-del"); });
             renderAll(); toast("Spend removed");
           });
+        });
+        box.querySelectorAll("[data-spend-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openLogEdit(b.getAttribute("data-spend-edit")); });
+        });
+      }
+      /* Edit buttons for bill / money-in rows rendered inside a container
+         (Planner day detail) — Bills and Money in bind their own copies. */
+      function bindEntryEdits(box) {
+        if (!box) return;
+        box.querySelectorAll("[data-bill-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("bill", b.getAttribute("data-bill-edit")); });
+        });
+        box.querySelectorAll("[data-inc-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("income", b.getAttribute("data-inc-edit")); });
         });
       }
 
@@ -1478,6 +1708,7 @@
       function renderPlanner() {
         var y = viewMonth.getFullYear(), m = viewMonth.getMonth(), key = monthKey(viewMonth);
         $("calTitle").textContent = MONTHS[m] + " " + y;
+        syncYearControls();
         $("calIn").textContent = fmt0(monthIn(key));
         $("calOut").textContent = fmt0(monthOut(key));
         var bt = state.bills.reduce(function (a, b) { return a + b.amount; }, 0);
@@ -1516,11 +1747,12 @@
           var dInc = state.incomes.filter(function (s) { return s.date === selectedDay; });
           var dBills = state.bills.filter(function (b) { return iso(billDateIn(b, sd)) === selectedDay; });
           var html = "";
-          dBills.forEach(function (b) { html += '<div class="list-row"><span class="grow"><strong>' + esc(b.name) + '</strong> <span class="muted small">bill due</span></span><span class="amt">' + fmt(b.amount) + "</span></div>"; });
-          dInc.forEach(function (s) { html += '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong> <span class="tag good">money in</span></span><span class="amt">' + fmt(s.amount) + "</span></div>"; });
+          dBills.forEach(function (b) { html += '<div class="list-row"><span class="grow"><strong>' + esc(b.name) + '</strong> <span class="muted small">bill due</span></span><span class="amt">' + fmt(b.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + b.id + '" aria-label="Edit bill">Edit</button></div>'; });
+          dInc.forEach(function (s) { html += '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong> <span class="tag good">money in</span></span><span class="amt">' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-inc-edit="' + s.id + '" aria-label="Edit money in">Edit</button></div>'; });
           dSpends.forEach(function (s) { html += spendRow(s); });
           $("dayDetail").innerHTML = html || '<p class="muted" style="margin:0">Nothing on this day. Quiet days are good days.</p>';
           bindSpendRows($("dayDetail"));
+          bindEntryEdits($("dayDetail"));
         }
         /* bars */
         var perDay = [], max = 1;
@@ -1530,6 +1762,7 @@
         }
         $("calBars").innerHTML = perDay.map(function (v) { return '<div class="bar' + (v > 0 ? "" : " none") + '" style="height:' + Math.max(4, v / max * 100) + '%"></div>'; }).join("");
         buildMonthTabs();
+        if (!$("monthPop").hidden) buildMonthPop();
         renderAgenda();
       }
 
@@ -1584,6 +1817,7 @@
           var when = r.paid ? "paid for " + MONTHS[t.getMonth()] : r.overdue ? "was due " + fmtDate(r.d) : "due " + fmtDate(r.next);
           var tag = r.paid ? '<span class="tag good">paid</span>' : r.overdue ? '<span class="tag bad">overdue</span>' : daysBetween(t, r.next) === 0 ? '<span class="tag warn">due today</span>' : daysBetween(t, r.next) <= 3 ? '<span class="tag warn">soon</span>' : "";
           return '<div class="list-row"><span class="grow"><strong>' + esc(r.b.name) + "</strong> " + tag + '<div class="small muted">' + when + " · " + esc(r.b.freq || "monthly") + " · day " + r.b.dueDay + (r.b.category && r.b.category !== "Bills & rent" ? " · " + esc(r.b.category) : "") + "</div>" + (r.b.note ? '<div class="small muted">' + esc(r.b.note) + "</div>" : "") + '</span><span class="amt">' + fmt(r.b.amount) + "</span>"
+            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-bill-edit="' + r.b.id + '" aria-label="Edit bill">Edit</button>'
             + '<button type="button" class="btn ' + (r.paid ? "btn-ghost" : "btn-primary") + ' btn-sm" data-bill-toggle="' + r.b.id + '">' + (r.paid ? "Undo" : "Mark paid") + "</button>"
             + '<button type="button" class="icon-btn" data-bill-del="' + r.b.id + '" aria-label="Delete bill">✕</button></div>';
         }
@@ -1603,6 +1837,7 @@
             renderAll(); toast("Bill removed");
           });
         });
+        bindEntryEdits($("billsUpcoming")); bindEntryEdits($("billsPaid"));
       }
 
       /* ================= rendering: Money in ================= */
@@ -1617,12 +1852,13 @@
         $("pdExpected").textContent = state.payday.amount > 0 ? fmt(state.payday.amount) : "—";
         var list = monthIncomes(key).slice().reverse();
         $("incomeList").innerHTML = list.length ? list.map(function (s) {
-          return '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong><div class="small muted">' + fmtDate(fromISO(s.date)) + " · " + esc(s.kind || "Money in") + (s.repeat && s.repeat !== "Once only" ? " · repeats " + esc(s.repeat.toLowerCase()) : "") + "</div>" + (s.note ? '<div class="small muted">' + esc(s.note) + "</div>" : "") + '</span><span class="amt" style="color:var(--good)">+ ' + fmt(s.amount) + '</span><button type="button" class="icon-btn" data-inc-del="' + s.id + '" aria-label="Delete income">✕</button></div>';
+          return '<div class="list-row"><span class="grow"><strong>' + esc(s.name) + '</strong><div class="small muted">' + fmtDate(fromISO(s.date)) + " · " + esc(s.kind || "Money in") + (s.repeat && s.repeat !== "Once only" ? " · repeats " + esc(s.repeat.toLowerCase()) : "") + "</div>" + (s.note ? '<div class="small muted">' + esc(s.note) + "</div>" : "") + '</span><span class="amt" style="color:var(--good)">+ ' + fmt(s.amount) + '</span><button type="button" class="btn btn-ghost btn-sm row-edit" data-inc-edit="' + s.id + '" aria-label="Edit money in">Edit</button><button type="button" class="icon-btn" data-inc-del="' + s.id + '" aria-label="Delete income">✕</button></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">nothing in yet this month. paychecks, refunds, birthday money — it all counts.</span></div>';
         $("incomeTotal").textContent = fmt(monthIn(key));
         document.querySelectorAll("[data-inc-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.incomes = state.incomes.filter(function (x) { return x.id !== b.getAttribute("data-inc-del"); }); renderAll(); });
         });
+        bindEntryEdits($("incomeList"));
       }
 
       /* ================= rendering: Goals / Debt / Envelopes / Milestones ================= */
@@ -1640,6 +1876,7 @@
             + '<button type="button" class="btn btn-soft btn-sm" data-goal-add="' + g.id + '">Add to goal</button>'
             + '<button type="button" class="btn btn-ghost btn-sm" data-goal-take="' + g.id + '">Take out</button>'
             + '<span style="flex:1"></span><span class="small muted">' + fmt(Math.max(0, g.target - g.saved)) + ' to go</span>'
+            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-goal-edit="' + g.id + '" aria-label="Edit goal">Edit</button>'
             + '<button type="button" class="icon-btn" data-goal-del="' + g.id + '" aria-label="Delete goal">✕</button></div></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">no goals yet. one small one is a great start — even ' + fmt(50, 0) + ' put aside counts.</span></div>';
         document.querySelectorAll("[data-goal-add],[data-goal-take]").forEach(function (b) {
@@ -1655,6 +1892,9 @@
         });
         document.querySelectorAll("[data-goal-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.goals = state.goals.filter(function (x) { return x.id !== b.getAttribute("data-goal-del"); }); renderAll(); });
+        });
+        document.querySelectorAll("[data-goal-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("goal", b.getAttribute("data-goal-edit")); });
         });
       }
       function renderDebt() {
@@ -1672,7 +1912,7 @@
             + '<div class="small muted" style="margin-bottom:10px">Minimum ' + fmt(d.min || 0) + "/month" + (d.apr ? " · " + d.apr + "% APR" : "") + " · due day " + d.dueDay + "</div>" + (d.note ? '<div class="small muted" style="margin:-4px 0 10px">' + esc(d.note) + "</div>" : "")
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="input" style="max-width:130px" type="number" min="0" step="0.01" placeholder="Payment" data-debt-amt="' + d.id + '" />'
             + '<button type="button" class="btn btn-soft btn-sm" data-debt-pay="' + d.id + '">Log a payment</button>'
-            + '<span style="flex:1"></span><button type="button" class="icon-btn" data-debt-del="' + d.id + '" aria-label="Delete debt">✕</button></div></div>';
+            + '<span style="flex:1"></span><button type="button" class="btn btn-ghost btn-sm row-edit" data-debt-edit="' + d.id + '" aria-label="Edit debt">Edit</button><button type="button" class="icon-btn" data-debt-del="' + d.id + '" aria-label="Delete debt">✕</button></div></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">no debts listed. if that\'s true, wonderful. if not, adding one honest line is the hardest part — and it\'s done in a minute.</span></div>';
         document.querySelectorAll("[data-debt-pay]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1688,6 +1928,9 @@
         document.querySelectorAll("[data-debt-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.debts = state.debts.filter(function (x) { return x.id !== b.getAttribute("data-debt-del"); }); renderAll(); });
         });
+        document.querySelectorAll("[data-debt-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("debt", b.getAttribute("data-debt-edit")); });
+        });
       }
       function renderEnvelopes() {
         var key = monthKey(today());
@@ -1701,10 +1944,14 @@
             + (e.note ? '<div class="small muted" style="margin:-4px 0 10px">' + esc(e.note) + "</div>" : "")
             + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">' + (over ? fmt(spent - e.cap) + " over — the money was already counted once, no double guilt." : fmt(Math.max(0, e.cap - spent)) + " of room left") + '</span><span style="flex:1"></span>'
             + '<button type="button" class="btn btn-ghost btn-sm" data-env-log="' + esc(e.category) + '">Log ' + esc(e.category) + ' spend</button>'
+            + '<button type="button" class="btn btn-ghost btn-sm row-edit" data-env-edit="' + e.id + '" aria-label="Edit envelope">Edit</button>'
             + '<button type="button" class="icon-btn" data-env-del="' + e.id + '" aria-label="Delete envelope">✕</button></div></div>';
         }).join("") : '<div class="empty-box"><span class="italic-note">no envelopes yet. try one for the spending that sneaks up on you — groceries, coffee, fun.</span></div>';
         document.querySelectorAll("[data-env-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.envelopes = state.envelopes.filter(function (x) { return x.id !== b.getAttribute("data-env-del"); }); renderAll(); });
+        });
+        document.querySelectorAll("[data-env-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("envelope", b.getAttribute("data-env-edit")); });
         });
         document.querySelectorAll("[data-env-log]").forEach(function (b) {
           b.addEventListener("click", function () { openLog(b.getAttribute("data-env-log")); });
@@ -1717,7 +1964,7 @@
         }).join("");
         var cm = state.customMiles || [];
         $("mileCustom").innerHTML = cm.length ? cm.map(function (m) {
-          return '<div class="list-row"><button type="button" data-mile-toggle="' + m.id + '" aria-label="Mark milestone ' + (m.done ? "not done" : "done") + '" style="width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 26px;cursor:pointer;padding:0;' + (m.done ? "background:var(--good);color:#fff;border:2px solid var(--good)" : "background:none;border:2px solid var(--line-2);color:transparent") + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button><span class="grow' + (m.done ? "" : " muted") + '">' + esc(m.label) + (m.note ? '<div class="small muted">' + esc(m.note) + "</div>" : "") + '</span><strong>' + (m.done ? "done" : "not yet") + '</strong><button type="button" class="icon-btn" data-mile-del="' + m.id + '" aria-label="Delete milestone">✕</button></div>';
+          return '<div class="list-row"><button type="button" data-mile-toggle="' + m.id + '" aria-label="Mark milestone ' + (m.done ? "not done" : "done") + '" style="width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 26px;cursor:pointer;padding:0;' + (m.done ? "background:var(--good);color:#fff;border:2px solid var(--good)" : "background:none;border:2px solid var(--line-2);color:transparent") + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button><span class="grow' + (m.done ? "" : " muted") + '">' + esc(m.label) + (m.note ? '<div class="small muted">' + esc(m.note) + "</div>" : "") + '</span><strong>' + (m.done ? "done" : "not yet") + '</strong><button type="button" class="btn btn-ghost btn-sm row-edit" data-mile-edit="' + m.id + '" aria-label="Edit milestone">Edit</button><button type="button" class="icon-btn" data-mile-del="' + m.id + '" aria-label="Delete milestone">✕</button></div>';
         }).join("") : '<p class="muted" style="margin:0">None yet — add one with the button above: a first amount kept aside, a card cleared, anything that proves it\'s working.</p>';
         document.querySelectorAll("[data-mile-toggle]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1727,6 +1974,9 @@
         });
         document.querySelectorAll("[data-mile-del]").forEach(function (b) {
           b.addEventListener("click", function () { state.customMiles = (state.customMiles || []).filter(function (x) { return x.id !== b.getAttribute("data-mile-del"); }); renderAll(); toast("Milestone removed"); });
+        });
+        document.querySelectorAll("[data-mile-edit]").forEach(function (b) {
+          b.addEventListener("click", function () { openForm("milestone", b.getAttribute("data-mile-edit")); });
         });
       }
 
@@ -1785,12 +2035,38 @@
         document.querySelectorAll("[data-mcat2]").forEach(function (b) { b.addEventListener("click", function () { mCat2 = b.getAttribute("data-mcat2"); buildLogCats(); }); });
         if (!state.categories.some(function (c) { return c.name === lwCat; }) && state.categories[0]) { lwCat = state.categories[0].name; }
       }
+      var logEditId = null;
       function openLog(cat) {
+        logEditId = null;
+        $("logTitle").textContent = "Log a spend";
+        $("mSave").textContent = "Log this spend";
+        $("mSplit").style.display = "";
         if (cat) { mCat = cat; }
         mAmt = 0; $("mExact").value = ""; $("mNote").value = ""; $("mDate").value = iso(today()); $("mFrom").value = "Checking";
         $("mAmount").textContent = fmt(0);
         $("mOwed").setAttribute("aria-checked", "false");
         $("mSplit").setAttribute("aria-checked", "false"); $("splitBox").style.display = "none"; $("mSplitAmt").value = "";
+        buildLogCats();
+        $("logOverlay").classList.add("open");
+      }
+      /* Edit a logged spend in the same sheet, pre-filled; saving updates
+         that one entry (splitting is an add-time choice, so it's hidden). */
+      function openLogEdit(id) {
+        var s = state.spends.find(function (x) { return x.id === id; });
+        if (!s) return;
+        logEditId = id;
+        $("logTitle").textContent = "Edit spend";
+        $("mSave").textContent = "Save changes";
+        mCat = s.category;
+        mAmt = s.amount;
+        $("mExact").value = s.amount; $("mAmount").textContent = fmt(s.amount);
+        $("mNote").value = s.note || "";
+        $("mDate").value = s.date;
+        $("mFrom").value = s.from || "Checking";
+        if (!$("mFrom").value) $("mFrom").value = "Checking";
+        $("mOwed").setAttribute("aria-checked", s.owed ? "true" : "false");
+        $("mSplit").setAttribute("aria-checked", "false"); $("splitBox").style.display = "none"; $("mSplitAmt").value = "";
+        $("mSplit").style.display = "none";
         buildLogCats();
         $("logOverlay").classList.add("open");
       }
@@ -1807,116 +2083,201 @@
           return '<div class="field"><label for="ff-' + f.id + '">' + f.label + '</label><textarea class="input" id="ff-' + f.id + '" placeholder="' + esc(f.ph || "") + '">' + esc(f.value || "") + "</textarea>" + help + "</div>";
         }
         if (f.type === "checkbox") {
-          return '<div class="field"><label style="display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px"><input type="checkbox" id="ff-' + f.id + '" style="width:20px;height:20px;flex:0 0 20px" /> ' + f.label + "</label>" + help + "</div>";
+          return '<div class="field"><label style="display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px"><input type="checkbox" id="ff-' + f.id + '" style="width:20px;height:20px;flex:0 0 20px"' + (f.value ? " checked" : "") + " /> " + f.label + "</label>" + help + "</div>";
         }
         return '<div class="field"><label for="ff-' + f.id + '">' + f.label + '</label><input class="input" id="ff-' + f.id + '" type="' + (f.type || "text") + '" ' + (f.step ? 'step="' + f.step + '" ' : "") + (f.min ? 'min="' + f.min + '" ' : "") + (f.max ? 'max="' + f.max + '" ' : "") + 'placeholder="' + esc(f.ph || "") + '" value="' + esc(f.value || "") + '" />' + help + "</div>";
       }
-      function openForm(kind) {
+      var formEditId = null;
+      function formEntry(kind, id) {
+        if (!id) return null;
+        var coll = kind === "bill" ? state.bills : kind === "income" ? state.incomes : kind === "goal" ? state.goals : kind === "debt" ? state.debts : kind === "envelope" ? state.envelopes : kind === "milestone" ? (state.customMiles || []) : kind === "brain" ? state.brain : null;
+        return coll ? (coll.find(function (x) { return x.id === id; }) || null) : null;
+      }
+      function openForm(kind, editId) {
         formKind = kind;
+        formEditId = editId || null;
+        var e = formEntry(kind, formEditId);
+        var editing = !!e || kind === "task" || kind === "now";
         var title = "", fields = [];
         if (kind === "bill") {
-          title = "Add a bill";
+          title = e ? "Edit bill" : "Add a bill";
           fields = [
-            { id: "name", label: "Bill name", ph: "e.g. Rent" },
-            { id: "amount", label: "Amount", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "category", label: "Category", type: "select", options: ["Bills & rent"].concat(state.categories.map(function (c) { return c.name; })) },
-            { id: "dueDay", label: "Due day of the month (1–31)", type: "number", min: "1", max: "31", ph: "1", value: "1" },
+            { id: "name", label: "Bill name", ph: "e.g. Rent", value: e ? e.name : "" },
+            { id: "amount", label: "Amount", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.amount) : "" },
+            { id: "category", label: "Category", type: "select", options: ["Bills & rent"].concat(state.categories.map(function (c) { return c.name; })), value: e ? (e.category || "Bills & rent") : undefined },
+            { id: "dueDay", label: "Due day of the month (1–31)", type: "number", min: "1", max: "31", ph: "1", value: e ? String(e.dueDay) : "1" },
             { id: "firstDue", label: "First due date (optional)", type: "date", help: "If you pick a date, it sets the due day for you." },
-            { id: "freq", label: "How often", type: "select", options: ["monthly", "weekly", "every 2 weeks", "yearly", "once"] },
-            { id: "paidNow", label: "Already paid for this month", type: "checkbox" },
-            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Paid from the joint account" }
+            { id: "freq", label: "How often", type: "select", options: ["monthly", "weekly", "every 2 weeks", "yearly", "once"], value: e ? (e.freq || "monthly") : undefined },
+            { id: "paidNow", label: "Already paid for this month", type: "checkbox", value: e ? billPaidFor(e, billDateIn(e, today())) : false },
+            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Paid from the joint account", value: e ? (e.note || "") : "" }
           ];
         } else if (kind === "income") {
-          title = "Record money in";
+          title = e ? "Edit money in" : "Record money in";
           fields = [
-            { id: "name", label: "What is it?", ph: "e.g. Paycheck, refund, sold a bike" },
-            { id: "amount", label: "Amount", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "date", label: "Date it arrived (or arrives)", type: "date", value: iso(today()) },
-            { id: "kind", label: "Kind", type: "select", options: ["Paycheck", "Benefit", "Refund", "Gift", "Other"] },
-            { id: "repeat", label: "Does it repeat?", type: "select", options: ["Once only", "Weekly", "Every 2 weeks", "Monthly"], help: "Just a label for now — your payday rhythm lives at the top of Money in." },
-            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Overtime included this time" }
+            { id: "name", label: "What is it?", ph: "e.g. Paycheck, refund, sold a bike", value: e ? e.name : "" },
+            { id: "amount", label: "Amount", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.amount) : "" },
+            { id: "date", label: "Date it arrived (or arrives)", type: "date", value: e ? e.date : iso(today()) },
+            { id: "kind", label: "Kind", type: "select", options: ["Paycheck", "Benefit", "Refund", "Gift", "Other"], value: e ? (e.kind || "Other") : undefined },
+            { id: "repeat", label: "Does it repeat?", type: "select", options: ["Once only", "Weekly", "Every 2 weeks", "Monthly"], help: "Just a label for now — your payday rhythm lives at the top of Money in.", value: e ? (e.repeat || "Once only") : undefined },
+            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Overtime included this time", value: e ? (e.note || "") : "" }
           ];
         } else if (kind === "goal") {
-          title = "Add a savings goal";
+          title = e ? "Edit savings goal" : "Add a savings goal";
           fields = [
-            { id: "name", label: "Goal name", ph: "e.g. Emergency cushion" },
-            { id: "target", label: "Target amount", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "saved", label: "Already saved (optional)", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "deadline", label: "Aim-for date (optional)", type: "date", help: "A gentle target date — shown on the goal, never a deadline that shouts." },
-            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. For the car insurance in spring" }
+            { id: "name", label: "Goal name", ph: "e.g. Emergency cushion", value: e ? e.name : "" },
+            { id: "target", label: "Target amount", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.target) : "" },
+            { id: "saved", label: "Already saved (optional)", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.saved || 0) : "" },
+            { id: "deadline", label: "Aim-for date (optional)", type: "date", help: "A gentle target date — shown on the goal, never a deadline that shouts.", value: e ? (e.deadline || "") : "" },
+            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. For the car insurance in spring", value: e ? (e.note || "") : "" }
           ];
         } else if (kind === "debt") {
-          title = "Add a debt";
+          title = e ? "Edit debt" : "Add a debt";
           fields = [
-            { id: "name", label: "Who / what is it?", ph: "e.g. Store card, loan from…" },
-            { id: "total", label: "Total owed at the start", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "paid", label: "Already paid off (optional)", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "min", label: "Minimum payment per month", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "apr", label: "APR % (optional)", type: "number", step: "0.1", min: "0", ph: "" },
-            { id: "dueDay", label: "Due day of the month (1–31)", type: "number", min: "1", max: "31", ph: "1", value: "1" },
-            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Promo rate ends in June" }
+            { id: "name", label: "Who / what is it?", ph: "e.g. Store card, loan from…", value: e ? e.name : "" },
+            { id: "total", label: "Total owed at the start", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.total) : "" },
+            { id: "paid", label: "Already paid off (optional)", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.paid || 0) : "" },
+            { id: "min", label: "Minimum payment per month", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.min || 0) : "" },
+            { id: "apr", label: "APR % (optional)", type: "number", step: "0.1", min: "0", ph: "", value: e ? String(e.apr || "") : "" },
+            { id: "dueDay", label: "Due day of the month (1–31)", type: "number", min: "1", max: "31", ph: "1", value: e ? String(e.dueDay) : "1" },
+            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Promo rate ends in June", value: e ? (e.note || "") : "" }
           ];
         } else if (kind === "envelope") {
-          title = "Add an envelope";
+          title = e ? "Edit envelope" : "Add an envelope";
           fields = [
-            { id: "name", label: "Envelope name", ph: "e.g. Groceries pot" },
-            { id: "category", label: "Kind of spending it watches", type: "select", options: state.categories.map(function (c) { return c.name; }) },
-            { id: "cap", label: "Monthly cap", type: "number", step: "0.01", min: "0", ph: "0.00" },
-            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Covers the weekly shop and top-ups" }
+            { id: "name", label: "Envelope name", ph: "e.g. Groceries pot", value: e ? e.name : "" },
+            { id: "category", label: "Kind of spending it watches", type: "select", options: state.categories.map(function (c) { return c.name; }), value: e ? e.category : undefined },
+            { id: "cap", label: "Monthly cap", type: "number", step: "0.01", min: "0", ph: "0.00", value: e ? String(e.cap) : "" },
+            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Covers the weekly shop and top-ups", value: e ? (e.note || "") : "" }
           ];
         } else if (kind === "milestone") {
-          title = "Add a milestone";
+          title = e ? "Edit milestone" : "Add a milestone";
           fields = [
-            { id: "name", label: "What is the milestone?", ph: "e.g. First $100 kept aside" },
-            { id: "done", label: "Where is it now?", type: "select", options: ["Not yet", "Done already"] },
-            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Why this one matters to you" }
+            { id: "name", label: "What is the milestone?", ph: "e.g. First $100 kept aside", value: e ? e.label : "" },
+            { id: "done", label: "Where is it now?", type: "select", options: ["Not yet", "Done already"], value: e ? (e.done ? "Done already" : "Not yet") : undefined },
+            { id: "note", label: "Notes (optional)", type: "textarea", ph: "e.g. Why this one matters to you", value: e ? (e.note || "") : "" }
+          ];
+        } else if (kind === "brain") {
+          title = "Edit brain dump note";
+          fields = [
+            { id: "text", label: "Note", type: "textarea", ph: "Park it here…", value: e ? e.text : "" }
+          ];
+        } else if (kind === "task") {
+          title = "Edit this small thing";
+          var idx = parseInt(formEditId, 10) || 0;
+          var cur = (window.__tasks || [])[idx] || { label: "", time: "" };
+          var ov = (state.taskEdits || {})[idx] || {};
+          fields = [
+            { id: "label", label: "Wording", value: ov.label || cur.label, help: "Your wording replaces the automatic one for this small thing." },
+            { id: "time", label: "Time it takes", ph: "e.g. 30 sec", value: ov.time || cur.time },
+            { id: "reset", label: "Go back to the automatic wording", type: "checkbox", help: "Tick this and save to clear your wording." }
+          ];
+        } else if (kind === "now") {
+          title = "Edit Right Now";
+          fields = [
+            { id: "text", label: "Your Right Now text", type: "textarea", ph: "One thing only…", value: state.nowText || window.__nowText || "", help: "Your text replaces the automatic suggestion on the banner." },
+            { id: "reset", label: "Go back to the automatic suggestion", type: "checkbox", help: "Tick this and save to clear your text." }
           ];
         }
         $("formTitle").textContent = title;
+        $("formSave").textContent = editing ? "Save changes" : "Save";
         $("formBody").innerHTML = fields.map(fieldHtml).join("");
         $("formOverlay").classList.add("open");
-        var first = $("formBody").querySelector("input,select"); if (first) first.focus();
+        var first = $("formBody").querySelector("input,select,textarea"); if (first) first.focus();
       }
       function saveForm() {
         function v(id) { var el = $("ff-" + id); return el ? el.value.trim() : ""; }
         function n(id) { return parseFloat(v(id)) || 0; }
         function chk(id) { var el = $("ff-" + id); return !!(el && el.checked); }
+        var e = formEntry(formKind, formEditId);
         if (formKind === "bill") {
           if (!v("name")) { toast("Give the bill a name"); return; }
           if (n("amount") <= 0) { toast("Type the bill amount — it needs to be more than 0"); return; }
           var dueDay = Math.min(31, Math.max(1, parseInt(v("dueDay"), 10) || 1));
           if (v("firstDue")) dueDay = fromISO(v("firstDue")).getDate();
-          var paid = {};
-          if (chk("paidNow")) paid[monthKey(today())] = true;
-          state.bills.push({ id: uid(), name: v("name"), amount: n("amount"), dueDay: dueDay, freq: v("freq"), category: v("category") || "Bills & rent", note: v("note"), paid: paid });
-          toast("Bill added" + (chk("paidNow") ? " and marked paid" : ""));
+          if (e) {
+            e.name = v("name"); e.amount = n("amount"); e.dueDay = dueDay; e.freq = v("freq"); e.category = v("category") || "Bills & rent"; e.note = v("note");
+            if (!e.paid) e.paid = {};
+            var pk = monthKey(today());
+            if (chk("paidNow")) e.paid[pk] = true; else delete e.paid[pk];
+            toast("Bill updated");
+          } else {
+            var paid = {};
+            if (chk("paidNow")) paid[monthKey(today())] = true;
+            state.bills.push({ id: uid(), name: v("name"), amount: n("amount"), dueDay: dueDay, freq: v("freq"), category: v("category") || "Bills & rent", note: v("note"), paid: paid });
+            toast("Bill added" + (chk("paidNow") ? " and marked paid" : ""));
+          }
         } else if (formKind === "income") {
           if (!v("name")) { toast("Give it a name — paycheck, refund, anything"); return; }
           if (n("amount") <= 0) { toast("Type the amount — it needs to be more than 0"); return; }
-          state.incomes.push({ id: uid(), name: v("name"), amount: n("amount"), date: v("date") || iso(today()), kind: v("kind"), repeat: v("repeat"), note: v("note") });
-          toast("Money in added");
+          if (e) {
+            e.name = v("name"); e.amount = n("amount"); e.date = v("date") || e.date; e.kind = v("kind"); e.repeat = v("repeat"); e.note = v("note");
+            toast("Money in updated");
+          } else {
+            state.incomes.push({ id: uid(), name: v("name"), amount: n("amount"), date: v("date") || iso(today()), kind: v("kind"), repeat: v("repeat"), note: v("note") });
+            toast("Money in added");
+          }
         } else if (formKind === "goal") {
           if (!v("name")) { toast("Give the goal a name"); return; }
           if (n("target") <= 0) { toast("Type a target amount — it needs to be more than 0"); return; }
           if (n("saved") > n("target")) { toast("Already saved can't be more than the target"); return; }
-          state.goals.push({ id: uid(), name: v("name"), target: n("target"), saved: n("saved"), deadline: v("deadline"), note: v("note"), color: state.goals.length % 4 });
-          toast("Goal added");
+          if (e) {
+            e.name = v("name"); e.target = n("target"); e.saved = n("saved"); e.deadline = v("deadline"); e.note = v("note");
+            toast("Goal updated");
+          } else {
+            state.goals.push({ id: uid(), name: v("name"), target: n("target"), saved: n("saved"), deadline: v("deadline"), note: v("note"), color: state.goals.length % 4 });
+            toast("Goal added");
+          }
         } else if (formKind === "debt") {
           if (!v("name")) { toast("Give the debt a name"); return; }
           if (n("total") <= 0) { toast("Type the total owed — it needs to be more than 0"); return; }
-          state.debts.push({ id: uid(), name: v("name"), total: n("total"), paid: Math.min(n("paid"), n("total")), min: n("min"), apr: n("apr"), dueDay: Math.min(31, Math.max(1, parseInt(v("dueDay"), 10) || 1)), note: v("note") });
-          toast("Debt added");
+          if (e) {
+            e.name = v("name"); e.total = n("total"); e.paid = Math.min(n("paid"), n("total")); e.min = n("min"); e.apr = n("apr"); e.dueDay = Math.min(31, Math.max(1, parseInt(v("dueDay"), 10) || 1)); e.note = v("note");
+            toast("Debt updated");
+          } else {
+            state.debts.push({ id: uid(), name: v("name"), total: n("total"), paid: Math.min(n("paid"), n("total")), min: n("min"), apr: n("apr"), dueDay: Math.min(31, Math.max(1, parseInt(v("dueDay"), 10) || 1)), note: v("note") });
+            toast("Debt added");
+          }
         } else if (formKind === "envelope") {
           if (!v("name")) { toast("Give the envelope a name"); return; }
           if (n("cap") <= 0) { toast("Type a monthly cap — it needs to be more than 0"); return; }
-          state.envelopes.push({ id: uid(), name: v("name"), category: v("category"), cap: n("cap"), note: v("note"), color: state.envelopes.length % PALETTES.length });
-          toast("Envelope added");
+          if (e) {
+            e.name = v("name"); e.category = v("category"); e.cap = n("cap"); e.note = v("note");
+            toast("Envelope updated");
+          } else {
+            state.envelopes.push({ id: uid(), name: v("name"), category: v("category"), cap: n("cap"), note: v("note"), color: state.envelopes.length % PALETTES.length });
+            toast("Envelope added");
+          }
         } else if (formKind === "milestone") {
           if (!v("name")) { toast("Write the milestone first"); return; }
           if (!Array.isArray(state.customMiles)) state.customMiles = [];
-          state.customMiles.push({ id: uid(), label: v("name"), done: v("done") === "Done already", note: v("note") });
-          toast("Milestone added");
+          if (e) {
+            e.label = v("name"); e.done = v("done") === "Done already"; e.note = v("note");
+            toast("Milestone updated");
+          } else {
+            state.customMiles.push({ id: uid(), label: v("name"), done: v("done") === "Done already", note: v("note") });
+            toast("Milestone added");
+          }
+        } else if (formKind === "brain") {
+          if (!v("text")) { toast("Write the note first — or use the ✕ to remove it"); return; }
+          if (e) { e.text = v("text"); toast("Note updated"); }
+        } else if (formKind === "task") {
+          if (!state.taskEdits) state.taskEdits = {};
+          var idx = String(parseInt(formEditId, 10) || 0);
+          if (chk("reset")) { delete state.taskEdits[idx]; toast("Back to the automatic wording"); }
+          else {
+            if (!v("label")) { toast("Write the wording first — or tick the reset box"); return; }
+            state.taskEdits[idx] = { label: v("label"), time: v("time") };
+            toast("Small thing updated");
+          }
+        } else if (formKind === "now") {
+          if (chk("reset")) { state.nowText = ""; toast("Back to the automatic suggestion"); }
+          else {
+            if (!v("text")) { toast("Write your Right Now text first — or tick the reset box"); return; }
+            state.nowText = v("text");
+            toast("Right Now updated");
+          }
         }
+        formEditId = null;
         closeOverlays(); renderAll();
       }
 
@@ -2022,6 +2383,21 @@
         });
         $("mSave").addEventListener("click", function () {
           if (mAmt <= 0) { toast("Add an amount first"); return; }
+          if (logEditId) {
+            var es = state.spends.find(function (x) { return x.id === logEditId; });
+            if (es) {
+              es.amount = Math.round(mAmt * 100) / 100;
+              es.category = mCat;
+              es.note = $("mNote").value.trim();
+              es.date = $("mDate").value || es.date;
+              es.owed = $("mOwed").getAttribute("aria-checked") === "true";
+              es.from = $("mFrom").value;
+              toast("Spend updated");
+            }
+            logEditId = null;
+            closeOverlays(); renderAll();
+            return;
+          }
           var owed = $("mOwed").getAttribute("aria-checked") === "true";
           var splitOn = $("mSplit").getAttribute("aria-checked") === "true";
           var date = $("mDate").value || iso(today());
@@ -2049,6 +2425,7 @@
           renderAll(); toast("Parked. Out of your head, onto the page.");
         });
         /* forms */
+        $("nowEditBtn").addEventListener("click", function () { openForm("now"); });
         $("addBillBtn").addEventListener("click", function () { openForm("bill"); });
         $("addIncomeBtn").addEventListener("click", function () { openForm("income"); });
         $("addGoalBtn").addEventListener("click", function () { openForm("goal"); });
@@ -2068,6 +2445,19 @@
         $("calPrev").addEventListener("click", function () { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); selectedDay = null; renderAll(); });
         $("calNext").addEventListener("click", function () { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); selectedDay = null; renderAll(); });
         $("calToday").addEventListener("click", function () { viewMonth = today(); selectedDay = iso(today()); renderAll(); });
+        /* year selector: stepper arrows, year label opens the month/year popup,
+           and a one-tap jump back to the current year (same month kept) */
+        $("yearPrev").addEventListener("click", function () { shiftViewYear(-1); });
+        $("yearNext").addEventListener("click", function () { shiftViewYear(1); });
+        $("yearPickBtn").addEventListener("click", function (e) { e.stopPropagation(); toggleMonthPop(); });
+        $("calThisYear").addEventListener("click", function () { viewMonth = new Date(today().getFullYear(), viewMonth.getMonth(), 1); selectedDay = null; renderAll(); });
+        $("popYearPrev").addEventListener("click", function (e) { e.stopPropagation(); shiftViewYear(-1); });
+        $("popYearNext").addEventListener("click", function (e) { e.stopPropagation(); shiftViewYear(1); });
+        $("popBackYear").addEventListener("click", function () { viewMonth = new Date(today().getFullYear(), viewMonth.getMonth(), 1); selectedDay = null; renderAll(); });
+        /* month picker popover: title toggles it, outside tap / Escape closes it */
+        $("monthPickerBtn").addEventListener("click", function (e) { e.stopPropagation(); toggleMonthPop(); });
+        document.addEventListener("click", function (e) { var pk = $("monthPicker"); if (pk && !pk.contains(e.target)) closeMonthPop(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMonthPop(); });
         /* payday settings */
         $("pdFreq").addEventListener("change", function () { state.payday.freq = this.value; renderAll(); });
         $("pdAnchor").addEventListener("change", function () { if (this.value) { state.payday.anchor = this.value; renderAll(); } });
@@ -2116,9 +2506,11 @@
         function loadExample() { state = seedExample(); showView("today"); toast("Example loaded — explore freely"); }
         function startEmpty() { state = emptyState(); showView("today"); toast("Empty planner — start with Settings"); }
         $("keepExample").addEventListener("click", function () { $("exampleBanner").style.display = "none"; });
-        $("startEmpty").addEventListener("click", function () { askConfirm("Start empty? The example numbers will be replaced with a blank planner.", startEmpty); });
-        $("loadExampleBtn").addEventListener("click", function () { askConfirm("Load the example? Your current numbers will be replaced by the made-up example ones.", loadExample); });
-        $("startEmptyBtn2").addEventListener("click", function () { askConfirm("Start empty? Your current numbers will be replaced with a blank planner. Download a backup first if you want them back.", startEmpty); });
+        $("loadExampleTodayBtn").addEventListener("click", function () { loadExample(); });
+        $("emptySetupBtn").addEventListener("click", function () { showView("settings"); });
+        $("startEmpty").addEventListener("click", function () { askConfirm("Clear back to empty? The example numbers will be replaced with a blank planner.", startEmpty); });
+        $("loadExampleBtn").addEventListener("click", function () { askConfirm("Load example data? Your current numbers will be replaced by the made-up example ones.", loadExample); });
+        $("startEmptyBtn2").addEventListener("click", function () { askConfirm("Clear back to empty? Your current numbers will be replaced with a blank planner. Download a backup first if you want them back.", startEmpty); });
         $("eraseBtn").addEventListener("click", function () { askConfirm("Erase everything? Every number comes off this planner. There is no undo — download a backup first if you might want them back.", function () { state = emptyState(); showView("today"); toast("Erased. A clean page."); }); });
         $("confirmYes").addEventListener("click", function () { var a = confirmAction; confirmAction = null; closeOverlays(); if (a) a(); });
         wireSync();
@@ -2235,7 +2627,10 @@
       }
 
       /* ================= init ================= */
-      state = seedExample();
+      /* The planner always opens EMPTY. Example data is never seeded
+         automatically — it loads only when the customer taps
+         "Load example data" (Today welcome or Settings). */
+      state = emptyState();
       viewMonth = today();
       selectedDay = iso(today());
       wire();

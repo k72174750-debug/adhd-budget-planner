@@ -1,5 +1,5 @@
 /* ADHD Budget Planner — service worker (app root) */
-const CACHE_NAME = "adhd-budget-planner-v1";
+const CACHE_NAME = "adhd-budget-planner-v4";
 const CORE = [
   "./",
   "index.html",
